@@ -14,6 +14,7 @@ import { signOut } from 'firebase/auth';
 import type { Couple, Invitation, UserProfile } from '../types/falex';
 import { FalxLogo } from './FalxLogo';
 import { ConfirmModal } from './Toast';
+import { ensureUserProfileDoc } from './AuthScreen';
 
 function generateSixCharCode(): string {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -38,6 +39,9 @@ export const CoupleConnectScreen: React.FC<{
   const handleCreateCouple = async () => {
     setLoading(true);
     try {
+      if (auth.currentUser) {
+        await ensureUserProfileDoc(auth.currentUser, profile.displayName, profile.photoURL);
+      }
       const coupleId = `cpl_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
       let code = generateSixCharCode();
       // Ensure invitation code does not collide
@@ -105,6 +109,9 @@ export const CoupleConnectScreen: React.FC<{
 
     setLoading(true);
     try {
+      if (auth.currentUser) {
+        await ensureUserProfileDoc(auth.currentUser, profile.displayName, profile.photoURL);
+      }
       const invRef = doc(db, 'invitations', cleaned);
       const invSnap = await getDoc(invRef);
       if (!invSnap.exists()) {

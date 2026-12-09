@@ -93,8 +93,15 @@ export const AuthScreen: React.FC<{
       await ensureUserProfileDoc(result.user);
       onToast('success', 'Welcome to FALEX');
     } catch (err: unknown) {
+      const code = (err as { code?: string })?.code || '';
       const message = err instanceof Error ? err.message : 'Google sign-in failed.';
-      setErrorMsg(message);
+      if (code === 'auth/popup-blocked' || code === 'auth/cancelled-popup-request') {
+        setErrorMsg('Google sign-in popup was blocked by your browser. Please use Email & Password sign-in below.');
+      } else if (code === 'auth/unauthorized-domain') {
+        setErrorMsg('This domain is not authorized for Google sign-in in Firebase Console. Please use Email & Password sign-in below.');
+      } else {
+        setErrorMsg(message);
+      }
     } finally {
       setLoading(false);
     }

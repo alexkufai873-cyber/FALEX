@@ -94,7 +94,8 @@ function FalexAppInner() {
     const unsub = onAuthStateChanged(auth, async (nextUser) => {
       setUser(nextUser);
       setAuthReady(true);
-      if (nextUser && nextUser.emailVerified) {
+      const isGoogle = Boolean(nextUser?.providerData?.some((p) => p.providerId === 'google.com'));
+      if (nextUser && (nextUser.emailVerified || isGoogle)) {
         await ensureUserProfileDoc(nextUser);
       } else if (!nextUser) {
         setProfile(null);
@@ -108,7 +109,8 @@ function FalexAppInner() {
     return unsub;
   }, []);
 
-  const isVerifiedUser = Boolean(user && user.emailVerified);
+  const isGoogleUser = Boolean(user?.providerData?.some((p) => p.providerId === 'google.com'));
+  const isVerifiedUser = Boolean(user && (user.emailVerified || isGoogleUser));
   const uid = user?.uid;
 
   // User Profile listener

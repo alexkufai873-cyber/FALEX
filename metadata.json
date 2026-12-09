@@ -1,0 +1,6 @@
+{
+  "name": "FALEX",
+  "description": "Two Hearts. One Connection. A private couples space for interactive relationship games, love questions, shared memories, important dates, and love notes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

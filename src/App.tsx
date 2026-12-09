@@ -1,0 +1,473 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { onAuthStateChanged, type User } from 'firebase/auth';
+import {
+  collection,
+  doc,
+  limit,
+  onSnapshot,
+  query,
+  serverTimestamp,
+  updateDoc,
+  where,
+} from 'firebase/firestore';
+import {
+  auth,
+  db,
+  handleFirestoreError,
+  isFirebaseConfigured,
+  OperationType,
+  testConnection,
+  triggerHaptic,
+} from './lib/firebase';
+import type {
+  AppNotification,
+  Couple,
+  DailyChallenge,
+  GameRoom,
+  LoveNote,
+  MainTab,
+  SubView,
+  UserProfile,
+} from './types/falex';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { ToastContainer, type ToastMessage } from './components/Toast';
+import { OfflineIndicator } from './components/PWAInstallBanner';
+import { SplashScreen } from './components/SplashScreen';
+import { OnboardingScreen } from './components/OnboardingScreen';
+import { AuthScreen, ensureUserProfileDoc } from './components/AuthScreen';
+import { CoupleConnectScreen } from './components/CoupleConnectScreen';
+import { HomeDashboard } from './components/HomeDashboard';
+import { GamesHub } from './components/GamesHub';
+import { GameRoomScreen } from './components/GameRoomScreen';
+import { LoveQuestionsScreen } from './components/LoveQuestionsScreen';
+import { DailyChallengeScreen } from './components/DailyChallengeScreen';
+import { MemoriesScreen } from './components/MemoriesScreen';
+import { CalendarScreen } from './components/CalendarScreen';
+import { LoveNotesScreen } from './components/LoveNotesScreen';
+import { OurJourneyScreen } from './components/OurJourneyScreen';
+import { NotificationsScreen } from './components/NotificationsScreen';
+import { ProfileSettingsScreen } from './components/ProfileSettingsScreen';
+import { BottomNav } from './components/BottomNav';
+import { FalxLogo } from './components/FalxLogo';
+
+function FalexAppInner() {
+  const [showSplash, setShowSplash] = useState(true);
+  const [hasSeenOnboarding, setHasSeenOnboarding] = useState(() => {
+    try {
+      return localStorage.getItem('falex_onboarded') === 'true';
+    } catch {
+      return false;
+    }
+  });
+
+  const [authReady, setAuthReady] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [couple, setCouple] = useState<Couple | null>(null);
+
+  const [activeRooms, setActiveRooms] = useState<GameRoom[]>([]);
+  const [loveNotes, setLoveNotes] = useState<LoveNote[]>([]);
+  const [notifications, setNotifications] = useState<AppNotification[]>([]);
+  const [todayChallenge, setTodayChallenge] = useState<DailyChallenge | null>(null);
+
+  const [activeTab, setActiveTab] = useState<MainTab>('home');
+  const [subView, setSubView] = useState<SubView>({ type: 'none' });
+  const [toasts, setToasts] = useState<ToastMessage[]>([]);
+
+  const pushToast = useCallback((type: ToastMessage['type'], text: string) => {
+    const id = `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    setToasts((prev) => [...prev.slice(-2), { id, type, text }]);
+    window.setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 4200);
+  }, []);
+
+  // Boot connection check
+  useEffect(() => {
+    if (isFirebaseConfigured) {
+      testConnection();
+    }
+  }, []);
+
+  // Firebase Auth listener
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, async (nextUser) => {
+      setUser(nextUser);
+      setAuthReady(true);
+      if (nextUser && nextUser.emailVerified) {
+        await ensureUserProfileDoc(nextUser);
+      } else if (!nextUser) {
+        setProfile(null);
+        setCouple(null);
+        setActiveRooms([]);
+        setLoveNotes([]);
+        setNotifications([]);
+        setTodayChallenge(null);
+      }
+    });
+    return unsub;
+  }, []);
+
+  const isVerifiedUser = Boolean(user && user.emailVerified);
+  const uid = user?.uid;
+
+  // User Profile listener
+  useEffect(() => {
+    if (!authReady || !isVerifiedUser || !uid) return;
+    const unsub = onSnapshot(
+      doc(db, 'users', uid),
+      (snap) => {
+        if (snap.exists()) {
+          setProfile(snap.data() as UserProfile);
+        }
+      },
+      (err) => handleFirestoreError(err, OperationType.GET, `users/${uid}`)
+    );
+    return unsub;
+  }, [authReady, isVerifiedUser, uid]);
+
+  // Couple listener
+  const coupleId = profile?.coupleId || '';
+  useEffect(() => {
+    if (!authReady || !isVerifiedUser || !uid || !coupleId) {
+      setCouple(null);
+      return;
+    }
+
+    const unsub = onSnapshot(
+      doc(db, 'couples', coupleId),
+      (snap) => {
+        if (snap.exists()) {
+          setCouple(snap.data() as Couple);
+        } else {
+          // Couple was disconnected by partner -> clear local user.coupleId gracefully
+          setCouple(null);
+          updateDoc(doc(db, 'users', uid), {
+            coupleId: '',
+            updatedAt: serverTimestamp(),
+          }).catch(() => {});
+        }
+      },
+      (err) => {
+        const msg = err.message || '';
+        if (msg.includes('Missing or insufficient permissions')) {
+          setCouple(null);
+        } else {
+          handleFirestoreError(err, OperationType.GET, `couples/${coupleId}`);
+        }
+      }
+    );
+    return unsub;
+  }, [authReady, isVerifiedUser, uid, coupleId]);
+
+  // Shared Couple Real-time Listeners (only when connected)
+  const isConnected = couple?.status === 'connected';
+  useEffect(() => {
+    if (!authReady || !isVerifiedUser || !uid || !coupleId || !isConnected) {
+      return;
+    }
+
+    const qRooms = query(
+      collection(db, 'gameRooms'),
+      where('coupleId', '==', coupleId),
+      where('partnerIds', 'array-contains', uid),
+      limit(25)
+    );
+    const unsubRooms = onSnapshot(
+      qRooms,
+      (snap) => setActiveRooms(snap.docs.map((d) => d.data() as GameRoom)),
+      (err) => handleFirestoreError(err, OperationType.LIST, 'gameRooms')
+    );
+
+    const qNotes = query(
+      collection(db, 'loveNotes'),
+      where('coupleId', '==', coupleId),
+      where('partnerIds', 'array-contains', uid),
+      limit(50)
+    );
+    const unsubNotes = onSnapshot(
+      qNotes,
+      (snap) => {
+        const items = snap.docs.map((d) => d.data() as LoveNote);
+        items.sort((a, b) => (b.createdAt?.toMillis() || 0) - (a.createdAt?.toMillis() || 0));
+        setLoveNotes(items);
+      },
+      (err) => handleFirestoreError(err, OperationType.LIST, 'loveNotes')
+    );
+
+    const qNotifs = query(
+      collection(db, 'notifications'),
+      where('coupleId', '==', coupleId),
+      where('recipientId', '==', uid),
+      limit(40)
+    );
+    const unsubNotifs = onSnapshot(
+      qNotifs,
+      (snap) => {
+        const items = snap.docs.map((d) => d.data() as AppNotification);
+        items.sort((a, b) => (b.createdAt?.toMillis() || 0) - (a.createdAt?.toMillis() || 0));
+        setNotifications(items);
+      },
+      (err) => handleFirestoreError(err, OperationType.LIST, 'notifications')
+    );
+
+    const todayKey = new Date().toISOString().slice(0, 10);
+    const challengeDocId = `dc_${coupleId}_${todayKey}`;
+    const unsubChallenge = onSnapshot(
+      doc(db, 'dailyChallenges', challengeDocId),
+      (snap) => {
+        setTodayChallenge(snap.exists() ? (snap.data() as DailyChallenge) : null);
+      },
+      (err) => handleFirestoreError(err, OperationType.GET, `dailyChallenges/${challengeDocId}`)
+    );
+
+    return () => {
+      unsubRooms();
+      unsubNotes();
+      unsubNotifs();
+      unsubChallenge();
+    };
+  }, [authReady, isVerifiedUser, uid, coupleId, isConnected]);
+
+  if (!isFirebaseConfigured) {
+    return (
+      <div className="min-h-dvh bg-[#101022] text-[#FFF7FA] flex items-center justify-center p-6">
+        <div className="max-w-md w-full rounded-3xl bg-[#1A1530] border border-white/10 p-6 sm:p-8 text-center space-y-4">
+          <div className="flex justify-center">
+            <FalxLogo size="lg" />
+          </div>
+          <h1 className="font-display text-2xl font-semibold">Firebase Setup Required</h1>
+          <p className="text-sm text-[#AAA6B7] leading-relaxed">
+            FALEX requires Firebase Authentication and Cloud Firestore credentials in{' '}
+            <code className="font-mono text-[#FF477E]">firebase-applet-config.json</code> to enable real-time couple spaces.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // 1. Always show animated FALEX splash screen first
+  if (showSplash) {
+    return <SplashScreen onDone={() => setShowSplash(false)} />;
+  }
+
+  // 2. Onboarding screens (before auth if user hasn't seen them yet)
+  if (!hasSeenOnboarding && !user) {
+    return (
+      <OnboardingScreen
+        onComplete={() => {
+          try {
+            localStorage.setItem('falex_onboarded', 'true');
+          } catch {
+            // Ignore storage errors
+          }
+          setHasSeenOnboarding(true);
+        }}
+      />
+    );
+  }
+
+  // 3. Wait for Auth initialization
+  if (!authReady) {
+    return (
+      <div className="min-h-dvh bg-[#101022] flex items-center justify-center">
+        <FalxLogo size="lg" animated />
+      </div>
+    );
+  }
+
+  // 4. Authentication & Email Verification Gate
+  if (!user || !user.emailVerified) {
+    return (
+      <>
+        <ToastContainer
+          toasts={toasts}
+          onDismiss={(id) => setToasts((p) => p.filter((t) => t.id !== id))}
+        />
+        <OfflineIndicator />
+        <AuthScreen
+          pendingVerificationUser={user && !user.emailVerified ? user : null}
+          onVerifiedRefresh={async () => {
+            if (!auth.currentUser) return;
+            await auth.currentUser.reload();
+            await auth.currentUser.getIdToken(true);
+            if (auth.currentUser.emailVerified) {
+              setUser({ ...auth.currentUser } as User);
+              await ensureUserProfileDoc(auth.currentUser);
+              pushToast('success', 'Email verified! Welcome to FALEX.');
+            } else {
+              pushToast('info', 'Email not verified yet. Check your inbox and click the link.');
+            }
+          }}
+          onToast={pushToast}
+        />
+      </>
+    );
+  }
+
+  // 5. Loading User Profile
+  if (!profile) {
+    return (
+      <div className="min-h-dvh bg-[#101022] flex items-center justify-center">
+        <FalxLogo size="lg" animated />
+      </div>
+    );
+  }
+
+  // 6. Couple Connection / Waiting Room Gate
+  if (!couple || couple.status !== 'connected') {
+    return (
+      <>
+        <ToastContainer
+          toasts={toasts}
+          onDismiss={(id) => setToasts((p) => p.filter((t) => t.id !== id))}
+        />
+        <OfflineIndicator />
+        <CoupleConnectScreen profile={profile} couple={couple} onToast={pushToast} />
+      </>
+    );
+  }
+
+  const unreadNotifications = notifications.filter((n) => !n.isRead).length;
+  const unreadNotes = loveNotes.filter((n) => n.authorId !== profile.uid && !n.isRead).length;
+
+  const renderMainContent = () => {
+    if (subView.type === 'game_lobby' && subView.roomId) {
+      return (
+        <GameRoomScreen
+          roomId={subView.roomId}
+          gameType={subView.gameType}
+          profile={profile}
+          couple={couple}
+          onBack={() => setSubView({ type: 'none' })}
+          onToast={pushToast}
+        />
+      );
+    }
+
+    if (subView.type === 'love_questions') {
+      return (
+        <LoveQuestionsScreen
+          profile={profile}
+          couple={couple}
+          onBack={() => setSubView({ type: 'none' })}
+          onToast={pushToast}
+        />
+      );
+    }
+
+    if (subView.type === 'love_notes') {
+      return (
+        <LoveNotesScreen
+          profile={profile}
+          couple={couple}
+          notes={loveNotes}
+          onBack={() => setSubView({ type: 'none' })}
+          onToast={pushToast}
+        />
+      );
+    }
+
+    if (subView.type === 'daily_challenge') {
+      return (
+        <DailyChallengeScreen
+          profile={profile}
+          couple={couple}
+          todayChallenge={todayChallenge}
+          onBack={() => setSubView({ type: 'none' })}
+          onToast={pushToast}
+        />
+      );
+    }
+
+    if (subView.type === 'our_journey') {
+      return (
+        <OurJourneyScreen
+          profile={profile}
+          couple={couple}
+          onBack={() => setSubView({ type: 'none' })}
+          onToast={pushToast}
+        />
+      );
+    }
+
+    if (subView.type === 'notifications') {
+      return (
+        <NotificationsScreen
+          notifications={notifications}
+          onBack={() => setSubView({ type: 'none' })}
+          onNavigateTab={(tab) => setActiveTab(tab)}
+          onOpenSubView={(view) => setSubView(view)}
+        />
+      );
+    }
+
+    switch (activeTab) {
+      case 'home':
+        return (
+          <HomeDashboard
+            profile={profile}
+            couple={couple}
+            unreadNotifications={unreadNotifications}
+            unreadNotes={unreadNotes}
+            todayChallenge={todayChallenge}
+            onSelectTab={(tab) => {
+              setSubView({ type: 'none' });
+              setActiveTab(tab);
+            }}
+            onOpenSubView={(view) => setSubView(view)}
+            onToast={pushToast}
+          />
+        );
+      case 'games':
+        return (
+          <GamesHub
+            profile={profile}
+            couple={couple}
+            activeRooms={activeRooms}
+            onOpenSubView={(view) => setSubView(view)}
+            onToast={pushToast}
+          />
+        );
+      case 'memories':
+        return <MemoriesScreen profile={profile} couple={couple} onToast={pushToast} />;
+      case 'calendar':
+        return <CalendarScreen profile={profile} couple={couple} onToast={pushToast} />;
+      case 'profile':
+        return <ProfileSettingsScreen profile={profile} couple={couple} onToast={pushToast} />;
+    }
+  };
+
+  return (
+    <div className="min-h-dvh bg-gradient-to-b from-[#101022] via-[#141129] to-[#1C1432] text-[#FFF7FA] pb-24">
+      <ToastContainer
+        toasts={toasts}
+        onDismiss={(id) => setToasts((p) => p.filter((t) => t.id !== id))}
+      />
+      <OfflineIndicator />
+
+      <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+        {renderMainContent()}
+      </main>
+
+      {subView.type === 'none' && (
+        <BottomNav
+          activeTab={activeTab}
+          onSelect={(tab) => {
+            triggerHaptic(8, profile.hapticsEnabled);
+            setSubView({ type: 'none' });
+            setActiveTab(tab);
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <FalexAppInner />
+    </ErrorBoundary>
+  );
+}

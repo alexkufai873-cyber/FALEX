@@ -1,0 +1,907 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile and personal settings, accessible only to the owning user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "coupleId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "notifGames": {
+          "type": "boolean"
+        },
+        "notifMemories": {
+          "type": "boolean"
+        },
+        "notifNotes": {
+          "type": "boolean"
+        },
+        "notifDates": {
+          "type": "boolean"
+        },
+        "themeAccent": {
+          "type": "string",
+          "enum": ["pink", "violet", "rose"],
+          "maxLength": 20
+        },
+        "hapticsEnabled": {
+          "type": "boolean"
+        },
+        "privacyHidePreviews": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "photoURL",
+        "coupleId",
+        "notifGames",
+        "notifMemories",
+        "notifNotes",
+        "notifDates",
+        "themeAccent",
+        "hapticsEnabled",
+        "privacyHidePreviews",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Couple": {
+      "title": "Couple",
+      "description": "Private couple space connecting at most two authenticated partner accounts.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "partnerIds": {
+          "type": "array"
+        },
+        "partner1Id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "partner1Name": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "partner1Photo": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "partner2Id": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "partner2Name": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "partner2Photo": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "inviteCode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 6,
+          "pattern": "^[A-Z0-9]{6}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["waiting", "connected"],
+          "maxLength": 20
+        },
+        "relationshipStartDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "dailyMessage": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "connectedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "partnerIds",
+        "partner1Id",
+        "partner1Name",
+        "partner1Photo",
+        "partner2Id",
+        "partner2Name",
+        "partner2Photo",
+        "inviteCode",
+        "status",
+        "relationshipStartDate",
+        "dailyMessage",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Invitation": {
+      "title": "Invitation",
+      "description": "Six-character partner invitation code mapping to a pending couple space.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 6,
+          "pattern": "^[A-Z0-9]{6}$"
+        },
+        "coupleId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "creatorId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "creatorName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "creatorPhoto": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "accepted", "cancelled"],
+          "maxLength": 20
+        },
+        "acceptedBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "code",
+        "coupleId",
+        "creatorId",
+        "creatorName",
+        "creatorPhoto",
+        "status",
+        "acceptedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GameRoom": {
+      "title": "GameRoom",
+      "description": "Synchronized real-time multiplayer room for a couple's game session.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "coupleId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "partnerIds": {
+          "type": "array"
+        },
+        "roomCode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 6,
+          "pattern": "^[A-Z0-9]{6}$"
+        },
+        "gameType": {
+          "type": "string",
+          "enum": [
+            "know_me",
+            "guess_answer",
+            "this_or_that",
+            "would_you_rather",
+            "who_more_likely",
+            "complete_sentence"
+          ],
+          "maxLength": 40
+        },
+        "hostId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "guestId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "status": {
+          "type": "string",
+          "enum": ["waiting", "ready", "playing", "completed"],
+          "maxLength": 20
+        },
+        "currentQuestionIndex": {
+          "type": "integer"
+        },
+        "totalQuestions": {
+          "type": "integer"
+        },
+        "questionIds": {
+          "type": "array"
+        },
+        "roundSubmittedBy": {
+          "type": "array"
+        },
+        "score": {
+          "type": "integer"
+        },
+        "matchedCount": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "coupleId",
+        "partnerIds",
+        "roomCode",
+        "gameType",
+        "hostId",
+        "guestId",
+        "status",
+        "currentQuestionIndex",
+        "totalQuestions",
+        "questionIds",
+        "roundSubmittedBy",
+        "score",
+        "matchedCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GameQuestion": {
+      "title": "GameQuestion",
+      "description": "Custom or saved favorite couple questions scoped to a connected couple.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "coupleId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "partnerIds": {
+          "type": "array"
+        },
+        "authorId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "questionId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "isFavorite": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "coupleId",
+        "partnerIds",
+        "authorId",
+        "questionId",
+        "category",
+        "prompt",
+        "isFavorite",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GameAnswer": {
+      "title": "GameAnswer",
+      "description": "Partner answer to a game round or love question, hidden from the other partner until both have submitted.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 180,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "coupleId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "partnerIds": {
+          "type": "array"
+        },
+        "roomId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "questionId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "questionIndex": {
+          "type": "integer"
+        },
+        "authorId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "partnerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "answerText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "isRevealed": {
+          "type": "boolean"
+        },
+        "isFavorite": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "coupleId",
+        "partnerIds",
+        "roomId",
+        "questionId",
+        "questionIndex",
+        "authorId",
+        "partnerId",
+        "answerText",
+        "isRevealed",
+        "isFavorite",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Album": {
+      "title": "Album",
+      "description": "Shared memory album belonging to a connected couple.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "coupleId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "partnerIds": {
+          "type": "array"
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "coverUrl": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "coupleId",
+        "partnerIds",
+        "createdBy",
+        "title",
+        "coverUrl",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Memory": {
+      "title": "Memory",
+      "description": "Shared couple photo memory with caption, date, album link, and favorite flag.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "coupleId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "partnerIds": {
+          "type": "array"
+        },
+        "authorId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "albumId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "memoryDate": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "isFavorite": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "coupleId",
+        "partnerIds",
+        "authorId",
+        "albumId",
+        "photoUrl",
+        "caption",
+        "memoryDate",
+        "isFavorite",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ImportantDate": {
+      "title": "ImportantDate",
+      "description": "Shared calendar milestone, anniversary, birthday, or upcoming plan for a couple.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "coupleId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "partnerIds": {
+          "type": "array"
+        },
+        "authorId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "category": {
+          "type": "string",
+          "enum": ["anniversary", "birthday", "special", "plan"],
+          "maxLength": 30
+        },
+        "date": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "recurring": {
+          "type": "boolean"
+        },
+        "reminderDaysBefore": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "coupleId",
+        "partnerIds",
+        "authorId",
+        "title",
+        "category",
+        "date",
+        "notes",
+        "recurring",
+        "reminderDaysBefore",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LoveNote": {
+      "title": "LoveNote",
+      "description": "Private romantic or appreciation note shared between connected partners.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "coupleId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "partnerIds": {
+          "type": "array"
+        },
+        "authorId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "enum": ["romantic", "appreciation", "surprise"],
+          "maxLength": 30
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 800
+        },
+        "isFavorite": {
+          "type": "boolean"
+        },
+        "isRead": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "coupleId",
+        "partnerIds",
+        "authorId",
+        "authorName",
+        "category",
+        "message",
+        "isFavorite",
+        "isRead",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app notification directed to a partner within a connected couple.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "coupleId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "recipientId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "game_invite",
+            "partner_joined_game",
+            "memory_added",
+            "love_note",
+            "important_date",
+            "daily_challenge",
+            "partner_connected"
+          ],
+          "maxLength": 40
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "targetRoute": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "targetId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "isRead": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "coupleId",
+        "recipientId",
+        "senderId",
+        "type",
+        "title",
+        "body",
+        "targetRoute",
+        "targetId",
+        "isRead",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DailyChallenge": {
+      "title": "DailyChallenge",
+      "description": "Daily couple challenge completion progress for a specific date.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "coupleId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "partnerIds": {
+          "type": "array"
+        },
+        "dateKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "completedBy": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "coupleId",
+        "partnerIds",
+        "dateKey",
+        "title",
+        "description",
+        "completedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profiles and preferences."
+    },
+    "/couples/{coupleId}": {
+      "schema": { "$ref": "#/entities/Couple" },
+      "description": "Couple spaces uniting two partner accounts."
+    },
+    "/invitations/{inviteCode}": {
+      "schema": { "$ref": "#/entities/Invitation" },
+      "description": "Six-character partner invitation codes."
+    },
+    "/gameRooms/{roomId}": {
+      "schema": { "$ref": "#/entities/GameRoom" },
+      "description": "Real-time multiplayer couple game rooms."
+    },
+    "/gameQuestions/{questionId}": {
+      "schema": { "$ref": "#/entities/GameQuestion" },
+      "description": "Saved favorite or custom couple questions."
+    },
+    "/gameAnswers/{answerId}": {
+      "schema": { "$ref": "#/entities/GameAnswer" },
+      "description": "Private and revealed partner game/question answers."
+    },
+    "/albums/{albumId}": {
+      "schema": { "$ref": "#/entities/Album" },
+      "description": "Shared couple memory albums."
+    },
+    "/memories/{memoryId}": {
+      "schema": { "$ref": "#/entities/Memory" },
+      "description": "Shared couple photo memories."
+    },
+    "/importantDates/{dateId}": {
+      "schema": { "$ref": "#/entities/ImportantDate" },
+      "description": "Shared couple calendar dates and countdowns."
+    },
+    "/loveNotes/{noteId}": {
+      "schema": { "$ref": "#/entities/LoveNote" },
+      "description": "Private love notes between connected partners."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "In-app notifications for couple activity."
+    },
+    "/dailyChallenges/{challengeId}": {
+      "schema": { "$ref": "#/entities/DailyChallenge" },
+      "description": "Daily couple challenge progress per date."
+    }
+  }
+}

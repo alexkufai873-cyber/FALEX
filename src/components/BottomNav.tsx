@@ -1,11 +1,11 @@
 import React from 'react';
-import { CalendarHeart, Gamepad2, Home, Images, User } from 'lucide-react';
+import { CalendarHeart, Gamepad2, Home, MessageCircle, User } from 'lucide-react';
 import type { MainTab } from '../types/falex';
 
 const TABS: { id: MainTab; label: string; icon: React.FC<{ className?: string }> }[] = [
   { id: 'home', label: 'Home', icon: Home },
+  { id: 'chat', label: 'Chat', icon: MessageCircle },
   { id: 'games', label: 'Games', icon: Gamepad2 },
-  { id: 'memories', label: 'Memories', icon: Images },
   { id: 'calendar', label: 'Calendar', icon: CalendarHeart },
   { id: 'profile', label: 'Profile', icon: User },
 ];
@@ -17,7 +17,7 @@ export const BottomNav: React.FC<{
   return (
     <nav
       aria-label="Primary navigation"
-      className="fixed bottom-0 left-0 right-0 z-40 bg-[#101022]/92 backdrop-blur-md border-t border-white/10 pb-safe"
+      className="fixed bottom-0 left-0 right-0 z-40 bg-[var(--bg-card,#101022)]/92 backdrop-blur-md border-t border-white/10 pb-safe"
     >
       <div className="max-w-3xl mx-auto grid grid-cols-5 h-16 items-center">
         {TABS.map((tab) => {

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   collection,
+  deleteDoc,
   doc,
   getDocs,
   limit,
@@ -9,7 +10,7 @@ import {
   setDoc,
   where,
 } from 'firebase/firestore';
-import { ArrowRight, Flame, Gamepad2, Link2, Sparkles, Users } from 'lucide-react';
+import { ArrowRight, Flame, Gamepad2, Link2, Sparkles, Trash2, Users } from 'lucide-react';
 import { db, handleFirestoreError, OperationType, triggerHaptic } from '../lib/firebase';
 import { GAME_DEFINITIONS, GAME_QUESTIONS_BY_TYPE } from '../data/questions';
 import type { Couple, GameRoom, GameType, SubView, UserProfile } from '../types/falex';
@@ -110,10 +111,21 @@ export const GamesHub: React.FC<{
     }
   };
 
+  const handleDeleteRoom = async (roomId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    try {
+      await deleteDoc(doc(db, 'gameRooms', roomId));
+      triggerHaptic(8, profile.hapticsEnabled);
+      onToast('info', 'Game room deleted.');
+    } catch (error) {
+      handleFirestoreError(error, OperationType.DELETE, `gameRooms/${roomId}`);
+    }
+  };
+
   const openRooms = activeRooms.filter((r) => r.status !== 'completed');
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-12">
       <div className="pt-safe">
         <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#FFF7FA]">
           Let&apos;s Play
@@ -126,7 +138,7 @@ export const GamesHub: React.FC<{
       {/* Join by Room Code */}
       <form
         onSubmit={handleJoinByRoomCode}
-        className="rounded-3xl bg-[#1A1530] border border-white/10 p-4 sm:p-5 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center"
+        className="rounded-3xl bg-[#1A1530] border border-white/10 p-4 sm:p-5 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center shadow-xl"
       >
         <div className="relative flex-1">
           <Link2 className="w-4 h-4 text-[#AAA6B7] absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -142,7 +154,7 @@ export const GamesHub: React.FC<{
         <button
           type="submit"
           disabled={joining}
-          className="min-h-[46px] px-5 rounded-2xl bg-gradient-to-r from-[#FF477E] to-[#8D4DE8] text-sm font-semibold text-[#FFF7FA] whitespace-nowrap hover:opacity-95 disabled:opacity-60"
+          className="min-h-[46px] px-5 rounded-2xl bg-gradient-to-r from-[#FF477E] to-[#8D4DE8] text-sm font-semibold text-[#FFF7FA] whitespace-nowrap hover:opacity-95 disabled:opacity-60 shadow-md"
         >
           {joining ? 'Joining...' : 'Join Room'}
         </button>
@@ -158,13 +170,12 @@ export const GamesHub: React.FC<{
             {openRooms.map((room) => {
               const def = GAME_DEFINITIONS.find((g) => g.type === room.gameType);
               return (
-                <button
+                <div
                   key={room.id}
-                  type="button"
                   onClick={() =>
                     onOpenSubView({ type: 'game_lobby', gameType: room.gameType, roomId: room.id })
                   }
-                  className="rounded-2xl bg-[#211638] border border-[#FF477E]/35 p-4 text-left flex items-center justify-between gap-3 hover:border-[#FF477E] transition-colors"
+                  className="rounded-2xl bg-[#211638] border border-[#FF477E]/35 p-4 text-left flex items-center justify-between gap-3 hover:border-[#FF477E] transition-colors cursor-pointer shadow-md"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#FF477E] to-[#8D4DE8] flex items-center justify-center shrink-0">
@@ -179,8 +190,19 @@ export const GamesHub: React.FC<{
                       </div>
                     </div>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-[#FF477E] shrink-0" />
-                </button>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={(e) => handleDeleteRoom(room.id, e)}
+                      className="p-2 rounded-xl text-[#AAA6B7] hover:text-rose-400 hover:bg-white/5 transition-colors"
+                      title="Delete game room"
+                      aria-label="Delete game room"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                    <ArrowRight className="w-4 h-4 text-[#FF477E]" />
+                  </div>
+                </div>
               );
             })}
           </div>
@@ -192,7 +214,7 @@ export const GamesHub: React.FC<{
         {GAME_DEFINITIONS.map((game) => (
           <div
             key={game.type}
-            className="rounded-3xl bg-[#1A1530]/95 border border-white/10 p-5 flex flex-col justify-between hover:border-[#FF477E]/45 transition-colors"
+            className="rounded-3xl bg-[#1A1530]/95 border border-white/10 p-5 flex flex-col justify-between hover:border-[#FF477E]/45 transition-colors shadow-xl"
           >
             <div>
               <div className="flex items-center justify-between gap-2">
@@ -226,10 +248,10 @@ export const GamesHub: React.FC<{
         ))}
 
         {/* Game 7: Daily Couple Challenge Card */}
-        <div className="rounded-3xl bg-gradient-to-br from-[#211638] to-[#1A1530] border border-[#FF477E]/30 p-5 flex flex-col justify-between sm:col-span-2 lg:col-span-3">
+        <div className="rounded-3xl bg-gradient-to-br from-[#211638] to-[#1A1530] border border-[#FF477E]/30 p-5 flex flex-col justify-between sm:col-span-2 lg:col-span-3 shadow-xl">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#FF477E] to-[#8D4DE8] flex items-center justify-center shrink-0">
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#FF477E] to-[#8D4DE8] flex items-center justify-center shrink-0 shadow-lg">
                 <Flame className="w-6 h-6 text-[#FFF7FA]" />
               </div>
               <div>
@@ -245,7 +267,7 @@ export const GamesHub: React.FC<{
             <button
               type="button"
               onClick={() => onOpenSubView({ type: 'daily_challenge' })}
-              className="min-h-[46px] px-5 rounded-2xl bg-gradient-to-r from-[#FF477E] to-[#8D4DE8] text-sm font-semibold text-[#FFF7FA] inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
+              className="min-h-[46px] px-5 rounded-2xl bg-gradient-to-r from-[#FF477E] to-[#8D4DE8] text-sm font-semibold text-[#FFF7FA] inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 shadow-md"
             >
               <Sparkles className="w-4 h-4" />
               <span>Open Today&apos;s Challenge</span>

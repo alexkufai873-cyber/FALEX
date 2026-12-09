@@ -22,6 +22,7 @@ import {
 import type {
   AppNotification,
   Couple,
+  CoupleCall,
   DailyChallenge,
   GameRoom,
   LoveNote,
@@ -41,7 +42,7 @@ import { GamesHub } from './components/GamesHub';
 import { GameRoomScreen } from './components/GameRoomScreen';
 import { LoveQuestionsScreen } from './components/LoveQuestionsScreen';
 import { DailyChallengeScreen } from './components/DailyChallengeScreen';
-import { MemoriesScreen } from './components/MemoriesScreen';
+import { ChatScreen } from './components/ChatScreen';
 import { CalendarScreen } from './components/CalendarScreen';
 import { LoveNotesScreen } from './components/LoveNotesScreen';
 import { OurJourneyScreen } from './components/OurJourneyScreen';
@@ -49,6 +50,8 @@ import { NotificationsScreen } from './components/NotificationsScreen';
 import { ProfileSettingsScreen } from './components/ProfileSettingsScreen';
 import { BottomNav } from './components/BottomNav';
 import { FalxLogo } from './components/FalxLogo';
+import { IncomingCallModal } from './components/IncomingCallModal';
+import { CallModal } from './components/CallModal';
 
 function FalexAppInner() {
   const [showSplash, setShowSplash] = useState(true);
@@ -73,6 +76,8 @@ function FalexAppInner() {
   const [activeTab, setActiveTab] = useState<MainTab>('home');
   const [subView, setSubView] = useState<SubView>({ type: 'none' });
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const [incomingCall, setIncomingCall] = useState<CoupleCall | null>(null);
+  const [currentActiveCall, setCurrentActiveCall] = useState<CoupleCall | null>(null);
 
   const pushToast = useCallback((type: ToastMessage['type'], text: string) => {
     const id = `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
@@ -94,8 +99,7 @@ function FalexAppInner() {
     const unsub = onAuthStateChanged(auth, async (nextUser) => {
       setUser(nextUser);
       setAuthReady(true);
-      const isGoogle = Boolean(nextUser?.providerData?.some((p) => p.providerId === 'google.com'));
-      if (nextUser && (nextUser.emailVerified || isGoogle)) {
+      if (nextUser) {
         await ensureUserProfileDoc(nextUser);
       } else if (!nextUser) {
         setProfile(null);
@@ -109,13 +113,11 @@ function FalexAppInner() {
     return unsub;
   }, []);
 
-  const isGoogleUser = Boolean(user?.providerData?.some((p) => p.providerId === 'google.com'));
-  const isVerifiedUser = Boolean(user && (user.emailVerified || isGoogleUser));
   const uid = user?.uid;
 
   // User Profile listener
   useEffect(() => {
-    if (!authReady || !isVerifiedUser || !uid) return;
+    if (!authReady || !uid) return;
     const unsub = onSnapshot(
       doc(db, 'users', uid),
       (snap) => {
@@ -126,12 +128,12 @@ function FalexAppInner() {
       (err) => handleFirestoreError(err, OperationType.GET, `users/${uid}`)
     );
     return unsub;
-  }, [authReady, isVerifiedUser, uid]);
+  }, [authReady, uid]);
 
   // Couple listener
   const coupleId = profile?.coupleId || '';
   useEffect(() => {
-    if (!authReady || !isVerifiedUser || !uid || !coupleId) {
+    if (!authReady || !uid || !coupleId) {
       setCouple(null);
       return;
     }
@@ -142,7 +144,6 @@ function FalexAppInner() {
         if (snap.exists()) {
           setCouple(snap.data() as Couple);
         } else {
-          // Couple was disconnected by partner -> clear local user.coupleId gracefully
           setCouple(null);
           updateDoc(doc(db, 'users', uid), {
             coupleId: '',
@@ -160,12 +161,12 @@ function FalexAppInner() {
       }
     );
     return unsub;
-  }, [authReady, isVerifiedUser, uid, coupleId]);
+  }, [authReady, uid, coupleId]);
 
   // Shared Couple Real-time Listeners (only when connected)
   const isConnected = couple?.status === 'connected';
   useEffect(() => {
-    if (!authReady || !isVerifiedUser || !uid || !coupleId || !isConnected) {
+    if (!authReady || !uid || !coupleId || !isConnected) {
       return;
     }
 
@@ -220,7 +221,27 @@ function FalexAppInner() {
       (snap) => {
         setTodayChallenge(snap.exists() ? (snap.data() as DailyChallenge) : null);
       },
-      (err) => handleFirestoreError(err, OperationType.GET, `dailyChallenges/${challengeDocId}`)
+      () => setTodayChallenge(null)
+    );
+
+    const callDocId = `call_${coupleId}`;
+    const unsubCalls = onSnapshot(
+      doc(db, 'calls', callDocId),
+      (snap) => {
+        if (snap.exists()) {
+          const data = snap.data() as CoupleCall;
+          if (data.status === 'ringing' && data.receiverId === uid) {
+            setIncomingCall(data);
+          } else if (data.status === 'ended' || data.status === 'declined') {
+            setIncomingCall(null);
+            setCurrentActiveCall(null);
+          }
+        } else {
+          setIncomingCall(null);
+          setCurrentActiveCall(null);
+        }
+      },
+      () => {}
     );
 
     return () => {
@@ -228,8 +249,9 @@ function FalexAppInner() {
       unsubNotes();
       unsubNotifs();
       unsubChallenge();
+      unsubCalls();
     };
-  }, [authReady, isVerifiedUser, uid, coupleId, isConnected]);
+  }, [authReady, uid, coupleId, isConnected]);
 
   if (!isFirebaseConfigured) {
     return (
@@ -278,8 +300,8 @@ function FalexAppInner() {
     );
   }
 
-  // 4. Authentication & Email Verification Gate
-  if (!user || !user.emailVerified) {
+  // 4. Authentication Gate
+  if (!user) {
     return (
       <>
         <ToastContainer
@@ -288,19 +310,8 @@ function FalexAppInner() {
         />
         <OfflineIndicator />
         <AuthScreen
-          pendingVerificationUser={user && !user.emailVerified ? user : null}
-          onVerifiedRefresh={async () => {
-            if (!auth.currentUser) return;
-            await auth.currentUser.reload();
-            await auth.currentUser.getIdToken(true);
-            if (auth.currentUser.emailVerified) {
-              setUser({ ...auth.currentUser } as User);
-              await ensureUserProfileDoc(auth.currentUser);
-              pushToast('success', 'Email verified! Welcome to FALEX.');
-            } else {
-              pushToast('info', 'Email not verified yet. Check your inbox and click the link.');
-            }
-          }}
+          pendingVerificationUser={null}
+          onVerifiedRefresh={async () => {}}
           onToast={pushToast}
         />
       </>
@@ -421,6 +432,8 @@ function FalexAppInner() {
             onToast={pushToast}
           />
         );
+      case 'chat':
+        return <ChatScreen profile={profile} couple={couple} onToast={pushToast} />;
       case 'games':
         return (
           <GamesHub
@@ -431,8 +444,6 @@ function FalexAppInner() {
             onToast={pushToast}
           />
         );
-      case 'memories':
-        return <MemoriesScreen profile={profile} couple={couple} onToast={pushToast} />;
       case 'calendar':
         return <CalendarScreen profile={profile} couple={couple} onToast={pushToast} />;
       case 'profile':
@@ -440,8 +451,11 @@ function FalexAppInner() {
     }
   };
 
+  const themeName = profile?.themeName || 'midnight';
+  const fontFamily = profile?.fontFamily || 'playfair';
+
   return (
-    <div className="min-h-dvh bg-gradient-to-b from-[#101022] via-[#141129] to-[#1C1432] text-[#FFF7FA] pb-24">
+    <div className={`min-h-dvh theme-${themeName} font-${fontFamily} bg-gradient-to-b from-[#101022] via-[#141129] to-[#1C1432] text-[#FFF7FA] pb-24`}>
       <ToastContainer
         toasts={toasts}
         onDismiss={(id) => setToasts((p) => p.filter((t) => t.id !== id))}
@@ -451,6 +465,31 @@ function FalexAppInner() {
       <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
         {renderMainContent()}
       </main>
+
+      {/* Incoming Call Dialog (Pops up anywhere across the app) */}
+      {incomingCall && (
+        <IncomingCallModal
+          call={incomingCall}
+          profile={profile}
+          onAccept={() => {
+            const call = incomingCall;
+            setIncomingCall(null);
+            setCurrentActiveCall(call);
+          }}
+          onDecline={() => setIncomingCall(null)}
+        />
+      )}
+
+      {/* Active Audio Call Interface */}
+      {currentActiveCall && (
+        <CallModal
+          call={currentActiveCall}
+          profile={profile}
+          couple={couple}
+          onClose={() => setCurrentActiveCall(null)}
+          onToast={pushToast}
+        />
+      )}
 
       {subView.type === 'none' && (
         <BottomNav

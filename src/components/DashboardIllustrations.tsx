@@ -1,7 +1,7 @@
 import React from 'react';
 
 export const DashboardCardArt: React.FC<{
-  kind: 'games' | 'memories' | 'dates' | 'questions' | 'challenge' | 'journey';
+  kind: 'games' | 'chat' | 'dates' | 'questions' | 'challenge' | 'journey';
 }> = ({ kind }) => {
   switch (kind) {
     case 'games':
@@ -12,12 +12,12 @@ export const DashboardCardArt: React.FC<{
           <path d="M40 34s-7-4.8-7-9.6c0-2.6 2-4.4 4.4-4.4 1.4 0 2.6.8 2.6 2 0-1.2 1.2-2 2.6-2 2.4 0 4.4 1.8 4.4 4.4 0 4.8-7 9.6-7 9.6z" fill="#FF477E" />
         </svg>
       );
-    case 'memories':
+    case 'chat':
       return (
         <svg viewBox="0 0 64 64" fill="none" className="w-11 h-11" aria-hidden="true">
-          <rect x="10" y="14" width="44" height="36" rx="9" fill="#8D4DE8" fillOpacity="0.16" stroke="#8D4DE8" strokeWidth="2.5" />
-          <circle cx="24" cy="27" r="4.5" fill="#FF477E" />
-          <path d="M14 44l12-11 9 8 7-6 8 9" stroke="#FFF7FA" strokeOpacity="0.85" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+          <rect x="10" y="14" width="44" height="34" rx="9" fill="#8D4DE8" fillOpacity="0.16" stroke="#8D4DE8" strokeWidth="2.5" />
+          <path d="M20 28h24M20 36h16" stroke="#FFF7FA" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M22 48l6-6" stroke="#8D4DE8" strokeWidth="2.5" strokeLinecap="round" />
         </svg>
       );
     case 'dates':

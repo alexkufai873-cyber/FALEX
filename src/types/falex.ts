@@ -1,6 +1,8 @@
 import type { Timestamp } from 'firebase/firestore';
 
 export type ThemeAccent = 'pink' | 'violet' | 'rose';
+export type ThemeName = 'midnight' | 'rose' | 'violet' | 'emerald' | 'sunset';
+export type FontFamily = 'playfair' | 'inter' | 'jakarta' | 'lora' | 'cinzel';
 
 export interface UserProfile {
   uid: string;
@@ -13,6 +15,8 @@ export interface UserProfile {
   notifNotes: boolean;
   notifDates: boolean;
   themeAccent: ThemeAccent;
+  themeName: ThemeName;
+  fontFamily: FontFamily;
   hapticsEnabled: boolean;
   privacyHidePreviews: boolean;
   createdAt?: Timestamp;
@@ -101,6 +105,50 @@ export interface GameAnswer {
   answerText: string;
   isRevealed: boolean;
   isFavorite: boolean;
+  createdAt?: Timestamp;
+  updatedAt?: Timestamp;
+}
+
+export type MediaType = 'text' | 'image' | 'audio' | 'video' | 'call';
+
+export interface ChatMessage {
+  id: string;
+  coupleId: string;
+  partnerIds: string[];
+  senderId: string;
+  senderName: string;
+  senderPhoto: string;
+  text: string;
+  mediaUrl: string;
+  mediaType?: MediaType;
+  audioDuration?: number;
+  status?: 'sent' | 'delivered' | 'read';
+  isFavorite: boolean;
+  createdAt?: Timestamp;
+  updatedAt?: Timestamp;
+}
+
+export type CallType = 'audio';
+export type CallStatus = 'ringing' | 'accepted' | 'declined' | 'ended' | 'missed';
+
+export interface CoupleCall {
+  id: string;
+  coupleId: string;
+  partnerIds: string[];
+  callerId: string;
+  callerName: string;
+  callerPhoto: string;
+  receiverId: string;
+  receiverName: string;
+  callType: CallType;
+  status: CallStatus;
+  offer?: string;
+  answer?: string;
+  callerIce?: string;
+  receiverIce?: string;
+  startedAt?: Timestamp;
+  endedAt?: Timestamp;
+  duration?: number;
   createdAt?: Timestamp;
   updatedAt?: Timestamp;
 }
@@ -195,7 +243,7 @@ export interface DailyChallenge {
   updatedAt?: Timestamp;
 }
 
-export type MainTab = 'home' | 'games' | 'memories' | 'calendar' | 'profile';
+export type MainTab = 'home' | 'chat' | 'games' | 'calendar' | 'profile';
 
 export type SubView =
   | { type: 'none' }

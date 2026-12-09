@@ -87,10 +87,16 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "revision": "3e246f2698a6c055bec06c8ff2b149e7"
   }, {
     "url": "index.html",
-    "revision": "d6a01d9ad60f1ab06d5b7ffb10f5d97a"
+    "revision": "4702aeb29d2b45058557b80db05c4d79"
   }, {
     "url": "icon.svg",
     "revision": "712e652fa19aa37a39d74aba8a2631af"
+  }, {
+    "url": "icon.png",
+    "revision": "3e246f2698a6c055bec06c8ff2b149e7"
+  }, {
+    "url": "falex-logo.png",
+    "revision": "3e246f2698a6c055bec06c8ff2b149e7"
   }, {
     "url": "apple-touch-icon.png",
     "revision": "9330e25d601f719fcdc948c6d66248a3"
@@ -110,16 +116,22 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "url": "assets/workbox-window.prod.es5-Bd17z0YL.js",
     "revision": null
   }, {
-    "url": "assets/web-CwFhVRos.js",
+    "url": "assets/web-4iY5Kax7.js",
     "revision": null
   }, {
-    "url": "assets/index-QYr5Ppkh.css",
+    "url": "assets/index-DgZKq1WV.js",
     "revision": null
   }, {
-    "url": "assets/index-Dripsxe7.js",
+    "url": "assets/index-DHRAbMDD.css",
+    "revision": null
+  }, {
+    "url": "assets/aistudio/Screenshot_20261210_011645_3d877c32.jpg",
     "revision": null
   }, {
     "url": "assets/aistudio/Screenshot_20261210_004016_e71594eb.jpg",
+    "revision": null
+  }, {
+    "url": "assets/aistudio/IMG_20261210_012242_8d858ea6.jpg",
     "revision": null
   }, {
     "url": "apple-touch-icon.png",

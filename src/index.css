@@ -40,6 +40,45 @@
   }
 }
 
+/* Font Families */
+.font-playfair { font-family: "Playfair Display", Georgia, serif; }
+.font-inter { font-family: "Inter", system-ui, -apple-system, sans-serif; }
+.font-jakarta { font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif; }
+.font-lora { font-family: "Lora", Georgia, serif; }
+.font-cinzel { font-family: "Cinzel", Georgia, serif; }
+
+/* Themes */
+.theme-midnight {
+  --bg-primary: #101022;
+  --bg-card: #191430;
+  --accent-primary: #FF477E;
+  --accent-secondary: #8D4DE8;
+}
+.theme-rose {
+  --bg-primary: #1A0F1A;
+  --bg-card: #281625;
+  --accent-primary: #FF2A6D;
+  --accent-secondary: #FF7597;
+}
+.theme-violet {
+  --bg-primary: #13101E;
+  --bg-card: #221B36;
+  --accent-primary: #9B5DE5;
+  --accent-secondary: #F15BB5;
+}
+.theme-emerald {
+  --bg-primary: #0E1A16;
+  --bg-card: #142C23;
+  --accent-primary: #00F5D4;
+  --accent-secondary: #7B2CBF;
+}
+.theme-sunset {
+  --bg-primary: #1C130E;
+  --bg-card: #301E17;
+  --accent-primary: #FFB703;
+  --accent-secondary: #FB8500;
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }

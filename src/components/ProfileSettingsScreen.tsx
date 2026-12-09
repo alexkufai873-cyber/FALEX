@@ -12,11 +12,28 @@ import {
   UserX,
   Bell,
   Save,
+  Type,
 } from 'lucide-react';
 import { auth, db, handleFirestoreError, OperationType, resizeImageToBlob, storage, triggerHaptic } from '../lib/firebase';
-import type { Couple, ThemeAccent, UserProfile } from '../types/falex';
+import type { Couple, FontFamily, ThemeName, UserProfile } from '../types/falex';
 import { PWAInstallButton } from './PWAInstallBanner';
 import { ConfirmModal } from './Toast';
+
+const THEMES: { id: ThemeName; label: string; swatch: string }[] = [
+  { id: 'midnight', label: 'Midnight Navy', swatch: 'bg-[#101022]' },
+  { id: 'rose', label: 'Romantic Rose', swatch: 'bg-[#FF2A6D]' },
+  { id: 'violet', label: 'Velvet Violet', swatch: 'bg-[#9B5DE5]' },
+  { id: 'emerald', label: 'Emerald Romance', swatch: 'bg-[#00F5D4]' },
+  { id: 'sunset', label: 'Sunset Gold', swatch: 'bg-[#FFB703]' },
+];
+
+const FONTS: { id: FontFamily; label: string; previewClass: string }[] = [
+  { id: 'playfair', label: 'Playfair Display (Editorial)', previewClass: 'font-playfair' },
+  { id: 'inter', label: 'Inter (Modern Sans)', previewClass: 'font-inter' },
+  { id: 'jakarta', label: 'Plus Jakarta Sans', previewClass: 'font-jakarta' },
+  { id: 'lora', label: 'Lora (Classic Serif)', previewClass: 'font-lora' },
+  { id: 'cinzel', label: 'Cinzel (Romantic Classic)', previewClass: 'font-cinzel' },
+];
 
 export const ProfileSettingsScreen: React.FC<{
   profile: UserProfile;
@@ -34,7 +51,7 @@ export const ProfileSettingsScreen: React.FC<{
   const fileRef = useRef<HTMLInputElement>(null);
 
   const isP1 = couple.partner1Id === profile.uid;
-  const partnerName = isP1 ? couple.partner2Name : couple.partner1Name;
+  const partnerName = isP1 ? couple.partner2Name || 'Partner' : couple.partner1Name;
 
   const handlePhotoSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -48,10 +65,7 @@ export const ProfileSettingsScreen: React.FC<{
       setPhotoURL(url);
       await saveProfileUpdates(displayName, url);
     } catch {
-      onToast(
-        'error',
-        'Avatar upload requires Firebase Storage rules enabled. You can also paste an image URL below.'
-      );
+      onToast('error', 'Failed to upload profile picture. Try another image.');
     } finally {
       setUploadingPhoto(false);
     }
@@ -118,13 +132,27 @@ export const ProfileSettingsScreen: React.FC<{
     }
   };
 
-  const handleAccentChange = async (accent: ThemeAccent) => {
+  const handleThemeChange = async (themeName: ThemeName) => {
     try {
       await updateDoc(doc(db, 'users', profile.uid), {
-        themeAccent: accent,
+        themeName,
         updatedAt: serverTimestamp(),
       });
       triggerHaptic(10, profile.hapticsEnabled);
+      onToast('success', `Theme switched to ${themeName}`);
+    } catch (error) {
+      handleFirestoreError(error, OperationType.UPDATE, `users/${profile.uid}`);
+    }
+  };
+
+  const handleFontChange = async (fontFamily: FontFamily) => {
+    try {
+      await updateDoc(doc(db, 'users', profile.uid), {
+        fontFamily,
+        updatedAt: serverTimestamp(),
+      });
+      triggerHaptic(10, profile.hapticsEnabled);
+      onToast('success', `Font switched successfully`);
     } catch (error) {
       handleFirestoreError(error, OperationType.UPDATE, `users/${profile.uid}`);
     }
@@ -182,13 +210,13 @@ export const ProfileSettingsScreen: React.FC<{
   };
 
   return (
-    <div className="space-y-6 pt-safe">
+    <div className="space-y-6 pt-safe pb-12">
       <div>
         <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#FFF7FA]">
           Profile &amp; Settings
         </h1>
         <p className="mt-1 text-sm text-[#AAA6B7]">
-          Manage your profile, notifications, theme, and couple security.
+          Customize your profile, themes, typography, and couple preferences.
         </p>
       </div>
 
@@ -201,14 +229,14 @@ export const ProfileSettingsScreen: React.FC<{
           e.preventDefault();
           saveProfileUpdates(displayName, photoURL);
         }}
-        className="rounded-3xl bg-[#1A1530] border border-white/10 p-5 sm:p-6 space-y-4"
+        className="rounded-3xl bg-[#1A1530] border border-white/10 p-5 sm:p-6 space-y-4 shadow-xl"
       >
         <div className="flex items-center gap-4">
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
             disabled={uploadingPhoto}
-            className="relative w-20 h-20 rounded-3xl overflow-hidden border-2 border-[#FF477E]/60 shrink-0 group"
+            className="relative w-20 h-20 rounded-3xl overflow-hidden border-2 border-[#FF477E]/60 shrink-0 group shadow-lg"
             aria-label="Change profile picture"
           >
             <img
@@ -241,42 +269,84 @@ export const ProfileSettingsScreen: React.FC<{
           />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label className="block text-xs text-[#AAA6B7] mb-1">Display name</label>
-            <input
-              type="text"
-              maxLength={80}
-              required
-              value={displayName}
-              onChange={(e) => setDisplayName(e.target.value)}
-              className="w-full min-h-[46px] px-4 rounded-2xl bg-[#101022] border border-white/10 text-sm text-[#FFF7FA]"
-            />
-          </div>
-          <div>
-            <label className="block text-xs text-[#AAA6B7] mb-1">Avatar image URL</label>
-            <input
-              type="url"
-              maxLength={1000}
-              value={photoURL}
-              onChange={(e) => setPhotoURL(e.target.value)}
-              className="w-full min-h-[46px] px-4 rounded-2xl bg-[#101022] border border-white/10 text-sm text-[#FFF7FA]"
-            />
-          </div>
+        <div>
+          <label className="block text-xs text-[#AAA6B7] mb-1">Display name</label>
+          <input
+            type="text"
+            maxLength={80}
+            required
+            value={displayName}
+            onChange={(e) => setDisplayName(e.target.value)}
+            className="w-full min-h-[46px] px-4 rounded-2xl bg-[#101022] border border-white/10 text-sm text-[#FFF7FA] focus:outline-none focus:border-[#FF477E]"
+          />
         </div>
 
         <button
           type="submit"
           disabled={savingProfile}
-          className="min-h-[46px] px-5 rounded-2xl bg-gradient-to-r from-[#FF477E] to-[#8D4DE8] text-sm font-semibold text-[#FFF7FA] inline-flex items-center gap-2"
+          className="min-h-[46px] px-5 rounded-2xl bg-gradient-to-r from-[#FF477E] to-[#8D4DE8] text-sm font-semibold text-[#FFF7FA] inline-flex items-center gap-2 hover:opacity-95 shadow-md"
         >
           <Save className="w-4 h-4" />
           <span>{savingProfile ? 'Saving...' : 'Save Profile'}</span>
         </button>
       </form>
 
+      {/* Theme Settings */}
+      <div className="rounded-3xl bg-[#1A1530] border border-white/10 p-5 sm:p-6 space-y-3 shadow-xl">
+        <div className="flex items-center gap-2 text-sm font-semibold text-[#FFF7FA]">
+          <Palette className="w-4 h-4 text-[#8D4DE8]" />
+          <span>Couple App Themes</span>
+        </div>
+        <p className="text-xs text-[#AAA6B7]">Choose a custom color palette for your FALEX world.</p>
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-1">
+          {THEMES.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => handleThemeChange(t.id)}
+              className={`min-h-[50px] px-3.5 rounded-2xl border flex items-center gap-2.5 text-xs font-medium transition-all ${
+                (profile.themeName || 'midnight') === t.id
+                  ? 'border-[#FF477E] bg-[#211638] text-[#FFF7FA] shadow-md ring-1 ring-[#FF477E]/50'
+                  : 'border-white/10 bg-[#101022]/70 text-[#AAA6B7] hover:border-white/20'
+              }`}
+            >
+              <span className={`w-4 h-4 rounded-full ${t.swatch} border border-white/20 shrink-0`} />
+              <span className="truncate">{t.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Font Typography Settings */}
+      <div className="rounded-3xl bg-[#1A1530] border border-white/10 p-5 sm:p-6 space-y-3 shadow-xl">
+        <div className="flex items-center gap-2 text-sm font-semibold text-[#FFF7FA]">
+          <Type className="w-4 h-4 text-[#FF477E]" />
+          <span>App Typography &amp; Fonts</span>
+        </div>
+        <p className="text-xs text-[#AAA6B7]">Select a font style to personalize your reading experience.</p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+          {FONTS.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              onClick={() => handleFontChange(f.id)}
+              className={`min-h-[52px] px-4 rounded-2xl border flex items-center justify-between text-xs font-medium transition-all ${
+                (profile.fontFamily || 'playfair') === f.id
+                  ? 'border-[#FF477E] bg-[#211638] text-[#FFF7FA] shadow-md ring-1 ring-[#FF477E]/50'
+                  : 'border-white/10 bg-[#101022]/70 text-[#AAA6B7] hover:border-white/20'
+              }`}
+            >
+              <span className={`text-sm ${f.previewClass}`}>{f.label}</span>
+              {(profile.fontFamily || 'playfair') === f.id && (
+                <span className="w-2 h-2 rounded-full bg-[#FF477E]" />
+              )}
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* Notification & Privacy Toggles */}
-      <div className="rounded-3xl bg-[#1A1530] border border-white/10 p-5 sm:p-6 space-y-4">
+      <div className="rounded-3xl bg-[#1A1530] border border-white/10 p-5 sm:p-6 space-y-4 shadow-xl">
         <div className="flex items-center gap-2 text-sm font-semibold text-[#FFF7FA]">
           <Bell className="w-4 h-4 text-[#FF477E]" />
           <span>Notification &amp; Experience Settings</span>
@@ -305,39 +375,8 @@ export const ProfileSettingsScreen: React.FC<{
         ))}
       </div>
 
-      {/* Theme Accent Settings */}
-      <div className="rounded-3xl bg-[#1A1530] border border-white/10 p-5 sm:p-6 space-y-3">
-        <div className="flex items-center gap-2 text-sm font-semibold text-[#FFF7FA]">
-          <Palette className="w-4 h-4 text-[#8D4DE8]" />
-          <span>Accent Glow Theme</span>
-        </div>
-        <div className="grid grid-cols-3 gap-2.5">
-          {(
-            [
-              { id: 'pink', label: 'Romantic Pink', swatch: 'bg-[#FF477E]' },
-              { id: 'violet', label: 'Deep Violet', swatch: 'bg-[#8D4DE8]' },
-              { id: 'rose', label: 'Velvet Rose', swatch: 'bg-[#E84393]' },
-            ] as const
-          ).map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => handleAccentChange(t.id)}
-              className={`min-h-[48px] px-3 rounded-2xl border flex items-center gap-2 text-xs font-medium transition-colors ${
-                profile.themeAccent === t.id
-                  ? 'border-[#FF477E] bg-[#211638] text-[#FFF7FA]'
-                  : 'border-white/10 bg-[#101022]/70 text-[#AAA6B7]'
-              }`}
-            >
-              <span className={`w-3.5 h-3.5 rounded-full ${t.swatch} shrink-0`} />
-              <span className="truncate">{t.label}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-
       {/* Security & Account Actions */}
-      <div className="rounded-3xl bg-[#1A1530] border border-white/10 p-5 sm:p-6 space-y-3">
+      <div className="rounded-3xl bg-[#1A1530] border border-white/10 p-5 sm:p-6 space-y-3 shadow-xl">
         <div className="flex items-center gap-2 text-sm font-semibold text-[#FFF7FA] mb-1">
           <Shield className="w-4 h-4 text-[#FF477E]" />
           <span>Account &amp; Couple Security</span>

@@ -95,10 +95,10 @@ export const HomeDashboard: React.FC<{
       action: () => onSelectTab('games'),
     },
     {
-      title: 'Our Memories',
-      subtitle: 'Shared timeline & photo albums',
-      kind: 'memories' as const,
-      action: () => onSelectTab('memories'),
+      title: 'Couple Chat',
+      subtitle: 'Real-time online messaging',
+      kind: 'chat' as const,
+      action: () => onSelectTab('chat'),
     },
     {
       title: 'Important Dates',

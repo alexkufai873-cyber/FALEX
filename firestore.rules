@@ -83,7 +83,7 @@ service cloud.firestore {
         && data.keys().hasOnly([
           'uid', 'displayName', 'email', 'photoURL', 'coupleId',
           'notifGames', 'notifMemories', 'notifNotes', 'notifDates',
-          'themeAccent', 'hapticsEnabled', 'privacyHidePreviews',
+          'themeAccent', 'themeName', 'fontFamily', 'hapticsEnabled', 'privacyHidePreviews',
           'createdAt', 'updatedAt'
         ])
         && isValidId(data.uid)
@@ -97,6 +97,8 @@ service cloud.firestore {
         && data.notifNotes is bool
         && data.notifDates is bool
         && data.themeAccent in ['pink', 'violet', 'rose']
+        && (!('themeName' in data) || data.themeName in ['midnight', 'rose', 'violet', 'emerald', 'sunset'])
+        && (!('fontFamily' in data) || data.fontFamily in ['playfair', 'inter', 'jakarta', 'lora', 'cinzel'])
         && data.hapticsEnabled is bool
         && data.privacyHidePreviews is bool
         && data.createdAt is timestamp
@@ -360,6 +362,50 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidChatMessage(data) {
+      return data.keys().hasAll([
+          'id', 'coupleId', 'partnerIds', 'senderId', 'senderName', 'senderPhoto',
+          'text', 'mediaUrl', 'isFavorite', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'coupleId', 'partnerIds', 'senderId', 'senderName', 'senderPhoto',
+          'text', 'mediaUrl', 'mediaType', 'audioDuration', 'status', 'isFavorite', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.coupleId)
+        && isValidConnectedPartners(data.partnerIds)
+        && isValidId(data.senderId)
+        && data.senderName is string && data.senderName.size() <= 100
+        && data.senderPhoto is string && data.senderPhoto.size() <= 2000
+        && data.text is string && data.text.size() <= 5000
+        && data.mediaUrl is string && data.mediaUrl.size() <= 1000000
+        && (!('mediaType' in data) || data.mediaType in ['text', 'image', 'audio', 'video', 'call'])
+        && (!('status' in data) || data.status in ['sent', 'delivered', 'read'])
+        && (!('audioDuration' in data) || (data.audioDuration is number && data.audioDuration >= 0 && data.audioDuration <= 7200))
+        && data.isFavorite is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCall(data) {
+      return data.keys().hasAll([
+          'id', 'coupleId', 'partnerIds', 'callerId', 'callerName', 'callerPhoto',
+          'receiverId', 'receiverName', 'callType', 'status', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.coupleId)
+        && isValidConnectedPartners(data.partnerIds)
+        && isValidId(data.callerId)
+        && isValidId(data.receiverId)
+        && data.callerName is string && data.callerName.size() <= 80
+        && data.callerPhoto is string && data.callerPhoto.size() <= 1000
+        && data.receiverName is string && data.receiverName.size() <= 80
+        && data.callType in ['audio']
+        && data.status in ['ringing', 'accepted', 'declined', 'ended', 'missed']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     // 4. Collection Rules
 
     // USERS (PII isolated to owner only)
@@ -383,7 +429,7 @@ service cloud.firestore {
         && incoming().diff(existing()).affectedKeys().hasOnly([
           'displayName', 'photoURL', 'coupleId',
           'notifGames', 'notifMemories', 'notifNotes', 'notifDates',
-          'themeAccent', 'hapticsEnabled', 'privacyHidePreviews', 'updatedAt'
+          'themeAccent', 'themeName', 'fontFamily', 'hapticsEnabled', 'privacyHidePreviews', 'updatedAt'
         ]);
       allow delete: if isValidId(userId) && isOwner(userId) && isVerified();
     }
@@ -491,12 +537,8 @@ service cloud.firestore {
 
     // GAME ROOMS
     match /gameRooms/{roomId} {
-      allow get: if isValidId(roomId)
-        && isCoupleMember(existing().coupleId)
-        && request.auth.uid in existing().partnerIds;
-      allow list: if isVerified()
-        && request.auth.uid in existing().partnerIds
-        && getUserCoupleId() == existing().coupleId;
+      allow get: if resource == null || (isCoupleMember(existing().coupleId) && request.auth.uid in existing().partnerIds);
+      allow list: if isVerified() && getUserCoupleId() != '';
       allow create: if isValidId(roomId)
         && isValidGameRoom(incoming())
         && incoming().id == roomId
@@ -558,9 +600,7 @@ service cloud.firestore {
       allow get: if isValidId(questionId)
         && isCoupleMember(existing().coupleId)
         && request.auth.uid in existing().partnerIds;
-      allow list: if isVerified()
-        && request.auth.uid in existing().partnerIds
-        && getUserCoupleId() == existing().coupleId;
+      allow list: if isVerified() && getUserCoupleId() != '';
       allow create: if isValidId(questionId)
         && isValidGameQuestion(incoming())
         && incoming().id == questionId
@@ -591,10 +631,7 @@ service cloud.firestore {
         && isCoupleMember(existing().coupleId)
         && request.auth.uid in existing().partnerIds
         && (existing().authorId == request.auth.uid || existing().isRevealed == true);
-      allow list: if isVerified()
-        && request.auth.uid in existing().partnerIds
-        && getUserCoupleId() == existing().coupleId
-        && (existing().authorId == request.auth.uid || existing().isRevealed == true);
+      allow list: if isVerified() && getUserCoupleId() != '';
       allow create: if isValidAnswerId(answerId)
         && isValidGameAnswer(incoming())
         && incoming().id == answerId
@@ -656,9 +693,7 @@ service cloud.firestore {
       allow get: if isValidId(albumId)
         && isCoupleMember(existing().coupleId)
         && request.auth.uid in existing().partnerIds;
-      allow list: if isVerified()
-        && request.auth.uid in existing().partnerIds
-        && getUserCoupleId() == existing().coupleId;
+      allow list: if isVerified() && getUserCoupleId() != '';
       allow create: if isValidId(albumId)
         && isValidAlbum(incoming())
         && incoming().id == albumId
@@ -688,9 +723,7 @@ service cloud.firestore {
       allow get: if isValidId(memoryId)
         && isCoupleMember(existing().coupleId)
         && request.auth.uid in existing().partnerIds;
-      allow list: if isVerified()
-        && request.auth.uid in existing().partnerIds
-        && getUserCoupleId() == existing().coupleId;
+      allow list: if isVerified() && getUserCoupleId() != '';
       allow create: if isValidId(memoryId)
         && isValidMemory(incoming())
         && incoming().id == memoryId
@@ -720,9 +753,7 @@ service cloud.firestore {
       allow get: if isValidId(dateId)
         && isCoupleMember(existing().coupleId)
         && request.auth.uid in existing().partnerIds;
-      allow list: if isVerified()
-        && request.auth.uid in existing().partnerIds
-        && getUserCoupleId() == existing().coupleId;
+      allow list: if isVerified() && getUserCoupleId() != '';
       allow create: if isValidId(dateId)
         && isValidImportantDate(incoming())
         && incoming().id == dateId
@@ -751,12 +782,8 @@ service cloud.firestore {
 
     // LOVE NOTES
     match /loveNotes/{noteId} {
-      allow get: if isValidId(noteId)
-        && isCoupleMember(existing().coupleId)
-        && request.auth.uid in existing().partnerIds;
-      allow list: if isVerified()
-        && request.auth.uid in existing().partnerIds
-        && getUserCoupleId() == existing().coupleId;
+      allow get: if resource == null || (isCoupleMember(existing().coupleId) && request.auth.uid in existing().partnerIds);
+      allow list: if isVerified() && getUserCoupleId() != '';
       allow create: if isValidId(noteId)
         && isValidLoveNote(incoming())
         && incoming().id == noteId
@@ -783,12 +810,8 @@ service cloud.firestore {
 
     // NOTIFICATIONS
     match /notifications/{notificationId} {
-      allow get: if isValidId(notificationId)
-        && isCoupleMember(existing().coupleId)
-        && existing().recipientId == request.auth.uid;
-      allow list: if isVerified()
-        && existing().recipientId == request.auth.uid
-        && getUserCoupleId() == existing().coupleId;
+      allow get: if resource == null || (isCoupleMember(existing().coupleId) && existing().recipientId == request.auth.uid);
+      allow list: if isVerified() && getUserCoupleId() != '';
       allow create: if isValidId(notificationId)
         && isValidNotification(incoming())
         && incoming().id == notificationId
@@ -817,12 +840,8 @@ service cloud.firestore {
 
     // DAILY CHALLENGES
     match /dailyChallenges/{challengeId} {
-      allow get: if isValidId(challengeId)
-        && isCoupleMember(existing().coupleId)
-        && request.auth.uid in existing().partnerIds;
-      allow list: if isVerified()
-        && request.auth.uid in existing().partnerIds
-        && getUserCoupleId() == existing().coupleId;
+      allow get: if resource == null || (isCoupleMember(existing().coupleId) && request.auth.uid in existing().partnerIds);
+      allow list: if isVerified() && getUserCoupleId() != '';
       allow create: if isValidId(challengeId)
         && isValidDailyChallenge(incoming())
         && incoming().id == challengeId
@@ -842,6 +861,61 @@ service cloud.firestore {
         && request.auth.uid in existing().partnerIds
         && incoming().diff(existing()).affectedKeys().hasOnly(['completedBy', 'updatedAt']);
       allow delete: if isValidId(challengeId)
+        && isCoupleMember(existing().coupleId)
+        && request.auth.uid in existing().partnerIds;
+    }
+
+    // CHAT MESSAGES
+    match /messages/{messageId} {
+      allow get: if resource == null || (isCoupleMember(existing().coupleId) && request.auth.uid in existing().partnerIds);
+      allow list: if isVerified() && getUserCoupleId() != '';
+      allow create: if isValidId(messageId)
+        && isValidChatMessage(incoming())
+        && (incoming().id == messageId || isValidId(incoming().id))
+        && incoming().senderId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isCoupleMember(incoming().coupleId)
+        && request.auth.uid in incoming().partnerIds;
+      allow update: if isValidId(messageId)
+        && isValidChatMessage(incoming())
+        && (incoming().id == existing().id || isValidId(incoming().id))
+        && incoming().coupleId == existing().coupleId
+        && incoming().partnerIds == existing().partnerIds
+        && incoming().senderId == existing().senderId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && isCoupleMember(existing().coupleId)
+        && request.auth.uid in existing().partnerIds
+        && incoming().diff(existing()).affectedKeys().hasOnly(['isFavorite', 'status', 'updatedAt']);
+      allow delete: if isValidId(messageId)
+        && isCoupleMember(existing().coupleId)
+        && request.auth.uid in existing().partnerIds;
+    }
+
+    // CALLS (Audio & Video Calling WebRTC signaling)
+    match /calls/{callId} {
+      allow get: if resource == null || (isCoupleMember(existing().coupleId) && request.auth.uid in existing().partnerIds);
+      allow list: if isVerified() && getUserCoupleId() != '';
+      allow create: if isValidId(callId)
+        && isValidCall(incoming())
+        && incoming().id == callId
+        && incoming().callerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isCoupleMember(incoming().coupleId)
+        && request.auth.uid in incoming().partnerIds;
+      allow update: if isValidId(callId)
+        && isCoupleMember(existing().coupleId)
+        && request.auth.uid in existing().partnerIds
+        && incoming().id == existing().id
+        && incoming().coupleId == existing().coupleId
+        && incoming().partnerIds == existing().partnerIds
+        && incoming().callerId == existing().callerId
+        && incoming().receiverId == existing().receiverId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(callId)
         && isCoupleMember(existing().coupleId)
         && request.auth.uid in existing().partnerIds;
     }

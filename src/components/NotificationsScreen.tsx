@@ -46,9 +46,9 @@ export const NotificationsScreen: React.FC<{
         return;
       }
     }
-    if (item.targetRoute === 'memories') {
+    if (item.targetRoute === 'memories' || item.targetRoute === 'chat') {
       onOpenSubView({ type: 'none' });
-      onNavigateTab('memories');
+      onNavigateTab('chat');
     } else if (item.targetRoute === 'calendar') {
       onOpenSubView({ type: 'none' });
       onNavigateTab('calendar');

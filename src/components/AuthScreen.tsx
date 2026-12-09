@@ -1,11 +1,9 @@
 import React, { useRef, useState } from 'react';
 import {
-  GoogleAuthProvider,
   createUserWithEmailAndPassword,
   sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
-  signInWithPopup,
   signOut,
   updateProfile,
   type User,
@@ -50,6 +48,8 @@ export async function ensureUserProfileDoc(user: User, customName?: string, cust
       notifNotes: true,
       notifDates: true,
       themeAccent: 'pink',
+      themeName: 'midnight',
+      fontFamily: 'playfair',
       hapticsEnabled: true,
       privacyHidePreviews: false,
       createdAt: serverTimestamp(),
@@ -69,6 +69,7 @@ export const AuthScreen: React.FC<{
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
+  const [selectedPreset, setSelectedPreset] = useState<string>(AVATAR_PRESETS[0]);
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState<string>('');
   const [loading, setLoading] = useState(false);
@@ -80,31 +81,9 @@ export const AuthScreen: React.FC<{
     const file = e.target.files?.[0];
     if (!file) return;
     setAvatarFile(file);
-    setAvatarPreview(URL.createObjectURL(file));
-  };
-
-  const handleGoogleSignIn = async () => {
-    setErrorMsg('');
-    setShowEmailProviderHint(false);
-    setLoading(true);
-    try {
-      const provider = new GoogleAuthProvider();
-      const result = await signInWithPopup(auth, provider);
-      await ensureUserProfileDoc(result.user);
-      onToast('success', 'Welcome to FALEX');
-    } catch (err: unknown) {
-      const code = (err as { code?: string })?.code || '';
-      const message = err instanceof Error ? err.message : 'Google sign-in failed.';
-      if (code === 'auth/popup-blocked' || code === 'auth/cancelled-popup-request') {
-        setErrorMsg('Google sign-in popup was blocked by your browser. Please use Email & Password sign-in below.');
-      } else if (code === 'auth/unauthorized-domain') {
-        setErrorMsg('This domain is not authorized for Google sign-in in Firebase Console. Please use Email & Password sign-in below.');
-      } else {
-        setErrorMsg(message);
-      }
-    } finally {
-      setLoading(false);
-    }
+    const previewUrl = URL.createObjectURL(file);
+    setAvatarPreview(previewUrl);
+    setSelectedPreset('');
   };
 
   const handleEmailSubmit = async (e: React.FormEvent) => {
@@ -147,7 +126,7 @@ export const AuthScreen: React.FC<{
     try {
       if (mode === 'register') {
         const cred = await createUserWithEmailAndPassword(auth, trimmedEmail, password);
-        let photoURL = AVATAR_PRESETS[0];
+        let photoURL = selectedPreset || AVATAR_PRESETS[0];
         if (avatarFile) {
           try {
             const blob = await resizeImageToBlob(avatarFile, 320, 0.85);
@@ -156,7 +135,7 @@ export const AuthScreen: React.FC<{
             photoURL = await getDownloadURL(avatarRef);
           } catch {
             // Storage may require rules configuration; fall back gracefully to preset avatar
-            onToast('info', 'Profile created. You can update your avatar later in Profile Settings.');
+            onToast('info', 'Profile created with preset avatar.');
           }
         }
         await updateProfile(cred.user, {
@@ -280,62 +259,43 @@ export const AuthScreen: React.FC<{
                 : 'Enter your email and we will send a reset link.'}
           </p>
 
-          {/* Google Sign-In Primary Option */}
-          {mode !== 'forgot' && (
-            <>
-              <button
-                type="button"
-                disabled={loading}
-                onClick={handleGoogleSignIn}
-                className="mt-5 w-full min-h-[48px] px-4 rounded-2xl bg-[#FFF7FA] text-[#101022] text-sm font-semibold inline-flex items-center justify-center gap-2.5 hover:bg-white transition-colors disabled:opacity-60"
-              >
-                <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
-                  <path
-                    fill="#4285F4"
-                    d="M23.745 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-8.97z"
-                  />
-                  <path
-                    fill="#34A853"
-                    d="M12 24c3.3 0 6.08-1.09 8.11-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.23 1.18-3.25 0-6.01-2.19-6.99-5.14H1.01v3.14C3.05 21.22 7.24 24 12 24z"
-                  />
-                  <path
-                    fill="#FBBC05"
-                    d="M5.01 14.03c-.25-.74-.39-1.54-.39-2.36 0-.82.14-1.62.39-2.36V6.17H1.01C.37 7.45 0 8.89 0 10.42s.37 2.97 1.01 4.25l4-3.14z"
-                  />
-                  <path
-                    fill="#EA4335"
-                    d="M12 4.75c1.8 0 3.41.62 4.68 1.84l3.51-3.51C18.07 1.19 15.3 0 12 0 7.24 0 3.05 2.78 1.01 6.83l4 3.14C5.99 7.02 8.75 4.75 12 4.75z"
-                  />
-                </svg>
-                <span>Continue with Google</span>
-              </button>
-
-              <div className="my-5 flex items-center gap-3 text-xs text-[#AAA6B7]">
-                <span className="h-px flex-1 bg-white/10" />
-                <span>or with email</span>
-                <span className="h-px flex-1 bg-white/10" />
-              </div>
-            </>
-          )}
-
-          <form onSubmit={handleEmailSubmit} className="space-y-3.5">
+          <form onSubmit={handleEmailSubmit} className="mt-6 space-y-4">
             {mode === 'register' && (
-              <div className="flex items-center gap-4 pb-1">
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="relative w-16 h-16 rounded-2xl bg-[#211638] border border-white/15 flex items-center justify-center overflow-hidden shrink-0 hover:border-[#FF477E]/60 transition-colors"
-                  aria-label="Upload profile picture"
-                >
-                  {avatarPreview ? (
-                    <img src={avatarPreview} alt="Avatar preview" className="w-full h-full object-cover" />
-                  ) : (
-                    <Camera className="w-5 h-5 text-[#AAA6B7]" />
-                  )}
-                </button>
-                <div className="text-xs text-[#AAA6B7]">
-                  <p className="font-medium text-[#FFF7FA]">Profile photo</p>
-                  <p className="mt-0.5">Optional — tap to pick a photo from your device.</p>
+              <div className="space-y-3">
+                <label className="block text-xs font-medium text-[#AAA6B7]">Choose Avatar</label>
+                <div className="flex items-center gap-3">
+                  {AVATAR_PRESETS.map((preset, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => {
+                        setSelectedPreset(preset);
+                        setAvatarPreview('');
+                        setAvatarFile(null);
+                      }}
+                      className={`w-14 h-14 rounded-2xl overflow-hidden border-2 transition-all ${
+                        selectedPreset === preset && !avatarPreview
+                          ? 'border-[#FF477E] scale-105 shadow-lg'
+                          : 'border-white/10 opacity-70 hover:opacity-100'
+                      }`}
+                    >
+                      <img src={preset} alt={`Preset ${idx + 1}`} className="w-full h-full object-cover" />
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className={`w-14 h-14 rounded-2xl bg-[#211638] border-2 flex items-center justify-center overflow-hidden transition-all ${
+                      avatarPreview ? 'border-[#FF477E] scale-105 shadow-lg' : 'border-white/10 hover:border-[#FF477E]/60'
+                    }`}
+                    title="Upload custom photo"
+                  >
+                    {avatarPreview ? (
+                      <img src={avatarPreview} alt="Preview" className="w-full h-full object-cover" />
+                    ) : (
+                      <Camera className="w-5 h-5 text-[#AAA6B7]" />
+                    )}
+                  </button>
                 </div>
                 <input
                   ref={fileInputRef}
@@ -408,7 +368,7 @@ export const AuthScreen: React.FC<{
                 {errorMsg}
                 {showEmailProviderHint && (
                   <p className="mt-1.5 text-[#AAA6B7]">
-                    In Firebase Console → Authentication → Sign-in method, enable Email/Password, or use Continue with Google above.
+                    In Firebase Console → Authentication → Sign-in method, enable Email/Password.
                   </p>
                 )}
               </div>

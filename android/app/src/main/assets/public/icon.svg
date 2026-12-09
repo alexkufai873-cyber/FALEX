@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#101022" />
+      <stop offset="100%" stop-color="#211638" />
+    </linearGradient>
+    <linearGradient id="heartLeft" x1="110" y1="140" x2="310" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF477E" />
+      <stop offset="100%" stop-color="#FF7AA2" />
+    </linearGradient>
+    <linearGradient id="heartRight" x1="210" y1="160" x2="400" y2="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8D4DE8" />
+      <stop offset="100%" stop-color="#FF477E" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)" />
+  <circle cx="256" cy="256" r="175" stroke="#8D4DE8" stroke-opacity="0.18" stroke-width="2" />
+  <path
+    d="M214 344C214 344 114 277 114 202C114 163 144 134 181 134C204 134 224 146 234 164C244 146 264 134 287 134C324 134 354 163 354 202C354 277 254 344 214 344Z"
+    stroke="url(#heartLeft)"
+    stroke-width="22"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    fill="#FF477E"
+    fill-opacity="0.14"
+  />
+  <path
+    d="M298 378C298 378 198 311 198 236C198 197 228 168 265 168C288 168 308 180 318 198C328 180 348 168 371 168C408 168 438 197 438 236C438 311 338 378 298 378Z"
+    stroke="url(#heartRight)"
+    stroke-width="22"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    fill="#8D4DE8"
+    fill-opacity="0.16"
+  />
+</svg>

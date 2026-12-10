@@ -35,7 +35,7 @@ export const FalxLogo: React.FC<FalxLogoProps> = ({
     <div className={`inline-flex items-center gap-2.5 select-none ${className}`}>
       <div className={`relative flex items-center justify-center shrink-0 ${dims}`}>
         {animated && (
-          <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-theme-accent/30 to-theme-accent2/30 blur-xl animate-pulse" />
+          <div className="absolute -inset-2 rounded-full bg-radial from-theme-accent/25 via-theme-accent2/10 to-transparent pointer-events-none" />
         )}
         <svg
           viewBox="0 0 120 120"

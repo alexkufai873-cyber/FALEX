@@ -19,7 +19,7 @@ export const ToastContainer: React.FC<{
         <div
           key={t.id}
           role="status"
-          className={`pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl backdrop-blur-md border shadow-xl text-sm font-medium ${
+          className={`pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl border shadow-xl text-sm font-medium ${
             t.type === 'error'
               ? 'bg-theme-danger-bg/95 border-theme-accent/40 text-theme-text'
               : t.type === 'success'

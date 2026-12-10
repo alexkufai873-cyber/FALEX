@@ -89,6 +89,9 @@ function FalexAppInner() {
     }, 4200);
   }, []);
 
+  const [profileLoadFailed, setProfileLoadFailed] = useState(false);
+  const [, setAuthRevision] = useState(0);
+
   // Boot connection check
   useEffect(() => {
     if (isFirebaseConfigured) {
@@ -96,14 +99,26 @@ function FalexAppInner() {
     }
   }, []);
 
+  const isUserVerified = Boolean(
+    user && (user.emailVerified || user.providerData?.some((p) => p.providerId === 'google.com'))
+  );
+
   // Firebase Auth listener
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (nextUser) => {
       setUser(nextUser);
       setAuthReady(true);
+      setProfileLoadFailed(false);
       if (nextUser) {
-        await ensureUserProfileDoc(nextUser);
-      } else if (!nextUser) {
+        const verified = Boolean(
+          nextUser.emailVerified ||
+            nextUser.providerData?.some((p) => p.providerId === 'google.com')
+        );
+        if (verified) {
+          const ok = await ensureUserProfileDoc(nextUser);
+          if (!ok) setProfileLoadFailed(true);
+        }
+      } else {
         setProfile(null);
         setCouple(null);
         setActiveRooms([]);
@@ -114,6 +129,45 @@ function FalexAppInner() {
     });
     return unsub;
   }, []);
+
+  const refreshVerificationStatus = useCallback(async (silent = false) => {
+    const current = auth.currentUser;
+    if (!current) return;
+    try {
+      await current.reload();
+      await current.getIdToken(true);
+      const refreshed = auth.currentUser;
+      if (refreshed?.emailVerified) {
+        setUser(refreshed);
+        setAuthRevision((r) => r + 1);
+        const ok = await ensureUserProfileDoc(refreshed);
+        if (!ok) setProfileLoadFailed(true);
+        pushToast('success', 'Email verified! You can now pair with your partner.');
+      } else if (!silent) {
+        pushToast('info', 'Email not verified yet — open the link in your inbox (or spam) first.');
+      }
+    } catch {
+      if (!silent) {
+        pushToast('error', 'Unable to check verification status. Check your internet connection.');
+      }
+    }
+  }, [pushToast]);
+
+  // Automatically check verification when returning from the email app
+  useEffect(() => {
+    if (!authReady || !user || isUserVerified) return;
+    const handleResume = () => {
+      if (document.visibilityState === 'visible') {
+        refreshVerificationStatus(true);
+      }
+    };
+    window.addEventListener('focus', handleResume);
+    document.addEventListener('visibilitychange', handleResume);
+    return () => {
+      window.removeEventListener('focus', handleResume);
+      document.removeEventListener('visibilitychange', handleResume);
+    };
+  }, [authReady, user, isUserVerified, refreshVerificationStatus]);
 
   const uid = user?.uid;
 
@@ -166,25 +220,29 @@ function FalexAppInner() {
     }
   }, [activeThemeName, activeFontFamily]);
 
-  // User Profile listener
+  // User Profile listener (only once verified)
   useEffect(() => {
-    if (!authReady || !uid) return;
+    if (!authReady || !uid || !isUserVerified) return;
     const unsub = onSnapshot(
       doc(db, 'users', uid),
       (snap) => {
         if (snap.exists()) {
+          setProfileLoadFailed(false);
           setProfile(snap.data() as UserProfile);
         }
       },
-      (err) => handleFirestoreError(err, OperationType.GET, `users/${uid}`)
+      (err) => {
+        console.error('User profile snapshot error:', err);
+        setProfileLoadFailed(true);
+      }
     );
     return unsub;
-  }, [authReady, uid]);
+  }, [authReady, uid, isUserVerified]);
 
   // Couple listener
   const coupleId = profile?.coupleId || '';
   useEffect(() => {
-    if (!authReady || !uid || !coupleId) {
+    if (!authReady || !uid || !isUserVerified || !coupleId) {
       setCouple(null);
       return;
     }
@@ -194,7 +252,7 @@ function FalexAppInner() {
       (snap) => {
         if (snap.exists()) {
           setCouple(snap.data() as Couple);
-        } else {
+        } else if (!snap.metadata.fromCache) {
           setCouple(null);
           updateDoc(doc(db, 'users', uid), {
             coupleId: '',
@@ -212,7 +270,7 @@ function FalexAppInner() {
       }
     );
     return unsub;
-  }, [authReady, uid, coupleId]);
+  }, [authReady, uid, isUserVerified, coupleId]);
 
   // Shared Couple Real-time Listeners (only when connected)
   const isConnected = couple?.status === 'connected';
@@ -360,8 +418,8 @@ function FalexAppInner() {
     );
   }
 
-  // 4. Authentication Gate
-  if (!user) {
+  // 4. Authentication & Email Verification Gate
+  if (!user || !isUserVerified) {
     return (
       <>
         <ToastContainer
@@ -370,19 +428,39 @@ function FalexAppInner() {
         />
         <OfflineIndicator />
         <AuthScreen
-          pendingVerificationUser={null}
-          onVerifiedRefresh={async () => {}}
+          pendingVerificationUser={user && !isUserVerified ? user : null}
+          onVerifiedRefresh={() => refreshVerificationStatus(false)}
           onToast={pushToast}
         />
       </>
     );
   }
 
-  // 5. Loading User Profile
+  // 5. Loading User Profile (with network retry if offline)
   if (!profile) {
     return (
-      <div className="min-h-dvh bg-theme-bg flex items-center justify-center">
-        <FalxLogo size="lg" animated />
+      <div className="min-h-dvh bg-theme-bg text-theme-text flex flex-col items-center justify-center p-6 text-center gap-4">
+        <FalxLogo size="lg" animated={!profileLoadFailed} />
+        {profileLoadFailed && (
+          <div className="space-y-3 max-w-xs">
+            <p className="text-sm text-theme-muted">
+              Could not load your profile. Check your internet connection and try again.
+            </p>
+            <button
+              type="button"
+              onClick={async () => {
+                setProfileLoadFailed(false);
+                if (auth.currentUser) {
+                  const ok = await ensureUserProfileDoc(auth.currentUser);
+                  if (!ok) setProfileLoadFailed(true);
+                }
+              }}
+              className="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-theme-accent to-theme-accent2 text-sm font-semibold text-white"
+            >
+              Retry
+            </button>
+          </div>
+        )}
       </div>
     );
   }
@@ -512,7 +590,7 @@ function FalexAppInner() {
   };
 
   return (
-    <div className={`min-h-dvh theme-${activeThemeName} font-${activeFontFamily} bg-gradient-to-b from-theme-bg via-theme-bg-mid to-theme-bg-end text-theme-text pb-24 transition-colors duration-300`}>
+    <div className={`min-h-dvh theme-${activeThemeName} font-${activeFontFamily} bg-gradient-to-b from-theme-bg via-theme-bg-mid to-theme-bg-end text-theme-text pb-24`}>
       <ToastContainer
         toasts={toasts}
         onDismiss={(id) => setToasts((p) => p.filter((t) => t.id !== id))}

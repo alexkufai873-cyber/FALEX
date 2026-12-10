@@ -17,7 +17,7 @@ export const BottomNav: React.FC<{
   return (
     <nav
       aria-label="Primary navigation"
-      className="fixed bottom-0 left-0 right-0 z-40 bg-theme-card/92 backdrop-blur-md border-t border-white/10 pb-safe"
+      className="fixed bottom-0 left-0 right-0 z-40 bg-theme-card/98 border-t border-white/10 pb-safe"
     >
       <div className="max-w-3xl mx-auto grid grid-cols-5 h-16 items-center">
         {TABS.map((tab) => {

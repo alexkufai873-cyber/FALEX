@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { Capacitor } from '@capacitor/core';
 import { motion } from 'motion/react';
 import { FalxLogo } from './FalxLogo';
 
@@ -13,7 +14,8 @@ const PARTICLES = [
 
 export const SplashScreen: React.FC<{ onDone: () => void }> = ({ onDone }) => {
   useEffect(() => {
-    const timer = window.setTimeout(onDone, 2200);
+    const delay = Capacitor.isNativePlatform() ? 450 : 950;
+    const timer = window.setTimeout(onDone, delay);
     return () => window.clearTimeout(timer);
   }, [onDone]);
 
@@ -22,13 +24,13 @@ export const SplashScreen: React.FC<{ onDone: () => void }> = ({ onDone }) => {
       onClick={onDone}
       className="relative min-h-dvh w-full overflow-hidden bg-gradient-to-b from-theme-bg via-theme-bg-mid to-theme-bg-end flex flex-col items-center justify-center p-6 cursor-pointer select-none"
     >
-      {/* Subtle radial glow */}
+      {/* Lightweight radial glow (avoids expensive mobile blur passes) */}
       <div
-        className="absolute w-[420px] h-[420px] rounded-full bg-theme-accent/12 blur-[110px] pointer-events-none"
+        className="absolute w-[420px] h-[420px] rounded-full bg-radial from-theme-accent/18 via-theme-accent/5 to-transparent pointer-events-none"
         aria-hidden="true"
       />
       <div
-        className="absolute w-[340px] h-[340px] translate-x-16 translate-y-20 rounded-full bg-theme-accent2/16 blur-[100px] pointer-events-none"
+        className="absolute w-[340px] h-[340px] translate-x-16 translate-y-20 rounded-full bg-radial from-theme-accent2/20 via-theme-accent2/5 to-transparent pointer-events-none"
         aria-hidden="true"
       />
 

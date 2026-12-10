@@ -183,11 +183,11 @@ export const HomeDashboard: React.FC<{
       {/* Main Couple Hero Section */}
       <section className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-theme-elevated via-theme-card to-theme-bg-end border border-white/10 p-6 sm:p-8 shadow-2xl">
         <div
-          className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-theme-accent/15 blur-3xl pointer-events-none"
+          className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-radial from-theme-accent/20 via-theme-accent/5 to-transparent pointer-events-none"
           aria-hidden="true"
         />
         <div
-          className="absolute -bottom-24 -left-24 w-64 h-64 rounded-full bg-theme-accent2/18 blur-3xl pointer-events-none"
+          className="absolute -bottom-24 -left-24 w-64 h-64 rounded-full bg-radial from-theme-accent2/22 via-theme-accent2/5 to-transparent pointer-events-none"
           aria-hidden="true"
         />
 

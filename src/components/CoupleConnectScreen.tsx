@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Capacitor } from '@capacitor/core';
 import {
   doc,
   getDoc,
@@ -9,7 +10,7 @@ import {
 } from 'firebase/firestore';
 import confetti from 'canvas-confetti';
 import { Check, Copy, Heart, Link2, LogOut, Share2, Sparkles, UserPlus } from 'lucide-react';
-import { auth, db, handleFirestoreError, OperationType, triggerHaptic } from '../lib/firebase';
+import { auth, db, triggerHaptic } from '../lib/firebase';
 import { signOut } from 'firebase/auth';
 import type { Couple, Invitation, UserProfile } from '../types/falex';
 import { FalxLogo } from './FalxLogo';
@@ -37,18 +38,32 @@ export const CoupleConnectScreen: React.FC<{
   const [activeMode, setActiveMode] = useState<'create' | 'join'>('create');
 
   const handleCreateCouple = async () => {
+    if (loading) return;
     setLoading(true);
     try {
       if (auth.currentUser) {
-        await ensureUserProfileDoc(auth.currentUser, profile.displayName, profile.photoURL);
+        await auth.currentUser.reload().catch(() => {});
+        const ready = await ensureUserProfileDoc(
+          auth.currentUser,
+          profile.displayName,
+          profile.photoURL
+        );
+        if (!ready) {
+          onToast('error', 'Please verify your email or check your internet connection first.');
+          return;
+        }
       }
+
       const coupleId = `cpl_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
       let code = generateSixCharCode();
-      // Ensure invitation code does not collide
-      const existingCode = await getDoc(doc(db, 'invitations', code));
-      if (existingCode.exists()) {
+      for (let attempt = 0; attempt < 5; attempt++) {
+        const existingCode = await getDoc(doc(db, 'invitations', code));
+        if (!existingCode.exists()) break;
         code = generateSixCharCode();
       }
+
+      const safeName = (profile.displayName || 'Partner').trim().slice(0, 80) || 'Partner';
+      const safePhoto = (profile.photoURL || '').slice(0, 1000);
 
       const batch = writeBatch(db);
       const coupleRef = doc(db, 'couples', coupleId);
@@ -59,8 +74,8 @@ export const CoupleConnectScreen: React.FC<{
         id: coupleId,
         partnerIds: [profile.uid],
         partner1Id: profile.uid,
-        partner1Name: profile.displayName.slice(0, 80),
-        partner1Photo: profile.photoURL.slice(0, 1000),
+        partner1Name: safeName,
+        partner1Photo: safePhoto,
         partner2Id: '',
         partner2Name: '',
         partner2Photo: '',
@@ -76,8 +91,8 @@ export const CoupleConnectScreen: React.FC<{
         code,
         coupleId,
         creatorId: profile.uid,
-        creatorName: profile.displayName.slice(0, 80),
-        creatorPhoto: profile.photoURL.slice(0, 1000),
+        creatorName: safeName,
+        creatorPhoto: safePhoto,
         status: 'pending',
         acceptedBy: '',
         createdAt: serverTimestamp(),
@@ -93,7 +108,15 @@ export const CoupleConnectScreen: React.FC<{
       triggerHaptic(18, profile.hapticsEnabled);
       onToast('success', 'Your private couple code is ready!');
     } catch (error) {
-      handleFirestoreError(error, OperationType.WRITE, 'couples');
+      console.error('Error generating couple code:', error);
+      const msg = error instanceof Error ? error.message : '';
+      if (msg.includes('Missing or insufficient permissions') || msg.includes('permission-denied')) {
+        onToast('error', 'Please verify your email address first, then try generating your code again.');
+      } else if (msg.includes('offline') || msg.includes('network')) {
+        onToast('error', 'No internet connection. Please check your network and try again.');
+      } else {
+        onToast('error', 'Unable to generate code right now. Please try again.');
+      }
     } finally {
       setLoading(false);
     }
@@ -101,6 +124,7 @@ export const CoupleConnectScreen: React.FC<{
 
   const handleJoinCouple = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
     const cleaned = joinCode.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
     if (cleaned.length !== 6) {
       onToast('error', 'Please enter a valid 6-character invitation code.');
@@ -110,27 +134,37 @@ export const CoupleConnectScreen: React.FC<{
     setLoading(true);
     try {
       if (auth.currentUser) {
-        await ensureUserProfileDoc(auth.currentUser, profile.displayName, profile.photoURL);
+        await auth.currentUser.reload().catch(() => {});
+        const ready = await ensureUserProfileDoc(
+          auth.currentUser,
+          profile.displayName,
+          profile.photoURL
+        );
+        if (!ready) {
+          onToast('error', 'Please verify your email or check your internet connection first.');
+          return;
+        }
       }
+
       const invRef = doc(db, 'invitations', cleaned);
       const invSnap = await getDoc(invRef);
       if (!invSnap.exists()) {
         onToast('error', 'No couple invitation found for that code.');
-        setLoading(false);
         return;
       }
 
       const invitation = invSnap.data() as Invitation;
       if (invitation.status !== 'pending') {
         onToast('error', 'This invitation code has already been used or cancelled.');
-        setLoading(false);
         return;
       }
       if (invitation.creatorId === profile.uid) {
         onToast('error', 'You cannot use your own invitation code. Share it with your partner.');
-        setLoading(false);
         return;
       }
+
+      const safeName = (profile.displayName || 'Partner').trim().slice(0, 80) || 'Partner';
+      const safePhoto = (profile.photoURL || '').slice(0, 1000);
 
       const batch = writeBatch(db);
       const coupleRef = doc(db, 'couples', invitation.coupleId);
@@ -145,8 +179,8 @@ export const CoupleConnectScreen: React.FC<{
       batch.update(coupleRef, {
         partnerIds: [invitation.creatorId, profile.uid],
         partner2Id: profile.uid,
-        partner2Name: profile.displayName.slice(0, 80),
-        partner2Photo: profile.photoURL.slice(0, 1000),
+        partner2Name: safeName,
+        partner2Photo: safePhoto,
         status: 'connected',
         connectedAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
@@ -159,21 +193,26 @@ export const CoupleConnectScreen: React.FC<{
 
       await batch.commit();
 
-      const notifId = `notif_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-      await setDoc(doc(db, 'notifications', notifId), {
-        id: notifId,
-        coupleId: invitation.coupleId,
-        recipientId: invitation.creatorId,
-        senderId: profile.uid,
-        type: 'partner_connected',
-        title: 'Partner Connected!',
-        body: `${profile.displayName} joined your private FALEX space.`,
-        targetRoute: 'home',
-        targetId: invitation.coupleId,
-        isRead: false,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
+      try {
+        const notifId = `notif_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        await setDoc(doc(db, 'notifications', notifId), {
+          id: notifId,
+          coupleId: invitation.coupleId,
+          recipientId: invitation.creatorId,
+          senderId: profile.uid,
+          type: 'partner_connected',
+          title: 'Partner Connected!',
+          body: `${safeName} joined your private FALEX space.`,
+          targetRoute: 'home',
+          targetId: invitation.coupleId,
+          isRead: false,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      } catch {
+        // Non-blocking notification failure
+      }
+
       triggerHaptic([20, 40, 20], profile.hapticsEnabled);
       const styles = getComputedStyle(document.documentElement);
       const c1 = styles.getPropertyValue('--accent-primary').trim() || '#FF477E';
@@ -182,11 +221,14 @@ export const CoupleConnectScreen: React.FC<{
       confetti({ particleCount: 70, spread: 65, origin: { y: 0.6 }, colors: [c1, c2, c3] });
       onToast('success', `Connected with ${invitation.creatorName}!`);
     } catch (error) {
-      const msg = error instanceof Error ? error.message : 'Unable to connect with code.';
-      if (msg.includes('Missing or insufficient permissions')) {
-        handleFirestoreError(error, OperationType.WRITE, `invitations/${cleaned}`);
+      console.error('Error joining couple:', error);
+      const msg = error instanceof Error ? error.message : '';
+      if (msg.includes('Missing or insufficient permissions') || msg.includes('permission-denied')) {
+        onToast('error', 'Unable to connect — please make sure your email is verified and the code is still active.');
+      } else if (msg.includes('offline') || msg.includes('network')) {
+        onToast('error', 'No internet connection. Please check your network and try again.');
       } else {
-        onToast('error', msg);
+        onToast('error', 'Unable to connect with that code. Please try again.');
       }
     } finally {
       setLoading(false);
@@ -194,25 +236,53 @@ export const CoupleConnectScreen: React.FC<{
   };
 
   const handleCopyCode = async (code: string) => {
+    let copiedOk = false;
     try {
-      await navigator.clipboard.writeText(code);
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(code);
+        copiedOk = true;
+      }
+    } catch {
+      copiedOk = false;
+    }
+
+    if (!copiedOk) {
+      try {
+        const el = document.createElement('textarea');
+        el.value = code;
+        el.style.position = 'fixed';
+        el.style.opacity = '0';
+        document.body.appendChild(el);
+        el.select();
+        copiedOk = document.execCommand('copy');
+        document.body.removeChild(el);
+      } catch {
+        copiedOk = false;
+      }
+    }
+
+    if (copiedOk) {
       setCopied(true);
       triggerHaptic(12, profile.hapticsEnabled);
       onToast('success', 'Invitation code copied');
       window.setTimeout(() => setCopied(false), 2000);
-    } catch {
+    } else {
       onToast('info', `Share code: ${code}`);
     }
   };
 
   const handleShareCode = async (code: string) => {
-    const shareText = `Join me on FALEX — Two Hearts. One Connection.\nUse my private partner code: ${code}\n${window.location.origin}`;
+    const isNative = Capacitor.isNativePlatform();
+    const shareText = isNative
+      ? `Join me on FALEX — Two Hearts. One Connection.\nUse my private partner code: ${code}`
+      : `Join me on FALEX — Two Hearts. One Connection.\nUse my private partner code: ${code}\n${window.location.origin}`;
+
     if (navigator.share) {
       try {
         await navigator.share({
           title: 'Join me on FALEX',
           text: shareText,
-          url: window.location.origin,
+          ...(isNative ? {} : { url: window.location.origin }),
         });
         return;
       } catch {
@@ -232,12 +302,13 @@ export const CoupleConnectScreen: React.FC<{
         updatedAt: serverTimestamp(),
       });
       await batch.commit();
-      await deleteDoc(doc(db, 'invitations', couple.inviteCode));
-      await deleteDoc(doc(db, 'couples', couple.id));
+      await deleteDoc(doc(db, 'invitations', couple.inviteCode)).catch(() => {});
+      await deleteDoc(doc(db, 'couples', couple.id)).catch(() => {});
       setConfirmCancelOpen(false);
       onToast('info', 'Waiting room cancelled. You can now enter a partner code.');
     } catch (error) {
-      handleFirestoreError(error, OperationType.DELETE, `couples/${couple.id}`);
+      console.error('Error cancelling waiting room:', error);
+      onToast('error', 'Unable to cancel waiting room right now.');
     } finally {
       setLoading(false);
     }

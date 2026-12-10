@@ -83,6 +83,7 @@ export const ChatScreen: React.FC<{
   const partnerPhoto = isP1 ? couple.partner2Photo : couple.partner1Photo;
 
   // Real-time Messages listener
+  const lastMsgKeyRef = useRef<string>('');
   useEffect(() => {
     const q = query(
       collection(db, 'messages'),
@@ -107,9 +108,16 @@ export const ChatScreen: React.FC<{
           }
         });
 
-        window.setTimeout(() => {
-          messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-        }, 100);
+        const nextKey = list.length > 0 ? `${list.length}:${list[list.length - 1].id}` : '';
+        if (nextKey && nextKey !== lastMsgKeyRef.current) {
+          const isInitial = lastMsgKeyRef.current === '';
+          lastMsgKeyRef.current = nextKey;
+          window.requestAnimationFrame(() => {
+            messagesEndRef.current?.scrollIntoView({
+              behavior: isInitial ? 'auto' : 'smooth',
+            });
+          });
+        }
       },
       () => {}
     );

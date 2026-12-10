@@ -11,7 +11,7 @@ import {
 import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import { Camera, Mail, Lock, User as UserIcon, RefreshCw, LogOut, ArrowRight } from 'lucide-react';
-import { auth, db, handleFirestoreError, OperationType, resizeImageToBlob, storage } from '../lib/firebase';
+import { auth, db, resizeImageToBlob, storage } from '../lib/firebase';
 import { FalxLogo } from './FalxLogo';
 import { PWAInstallButton } from './PWAInstallBanner';
 
@@ -28,15 +28,34 @@ const AVATAR_PRESETS = [
     ),
 ];
 
-export async function ensureUserProfileDoc(user: User, customName?: string, customPhoto?: string) {
+export async function ensureUserProfileDoc(
+  user: User,
+  customName?: string,
+  customPhoto?: string
+): Promise<boolean> {
   const userRef = doc(db, 'users', user.uid);
   try {
     const existingSnap = await getDoc(userRef);
     if (existingSnap.exists()) {
-      return;
+      return true;
     }
-    const displayName = (customName || user.displayName || user.email?.split('@')[0] || 'Partner').slice(0, 80);
-    const photoURL = (customPhoto || user.photoURL || AVATAR_PRESETS[0]).slice(0, 1000);
+
+    let draftName = customName;
+    let draftPhoto = customPhoto;
+    try {
+      const rawDraft = sessionStorage.getItem(`falex_pending_profile_${user.uid}`);
+      if (rawDraft) {
+        const parsed = JSON.parse(rawDraft) as { displayName?: string; photoURL?: string };
+        draftName = draftName || parsed.displayName;
+        draftPhoto = draftPhoto || parsed.photoURL;
+        sessionStorage.removeItem(`falex_pending_profile_${user.uid}`);
+      }
+    } catch {
+      // Ignore sessionStorage errors
+    }
+
+    const displayName = (draftName || user.displayName || user.email?.split('@')[0] || 'Partner').slice(0, 80);
+    const photoURL = (draftPhoto || user.photoURL || AVATAR_PRESETS[0]).slice(0, 1000);
     await setDoc(userRef, {
       uid: user.uid,
       displayName,
@@ -55,8 +74,10 @@ export async function ensureUserProfileDoc(user: User, customName?: string, cust
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
+    return true;
   } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, `users/${user.uid}`);
+    console.error('Failed to ensure user profile doc:', error);
+    return false;
   }
 }
 
@@ -125,6 +146,7 @@ export const AuthScreen: React.FC<{
     setLoading(true);
     try {
       if (mode === 'register') {
+        const chosenName = displayName.trim().slice(0, 80);
         const cred = await createUserWithEmailAndPassword(auth, trimmedEmail, password);
         let photoURL = selectedPreset || AVATAR_PRESETS[0];
         if (avatarFile) {
@@ -138,17 +160,31 @@ export const AuthScreen: React.FC<{
             onToast('info', 'Profile created with preset avatar.');
           }
         }
+        try {
+          sessionStorage.setItem(
+            `falex_pending_profile_${cred.user.uid}`,
+            JSON.stringify({ displayName: chosenName, photoURL })
+          );
+        } catch {
+          // Ignore storage errors
+        }
         await updateProfile(cred.user, {
-          displayName: displayName.trim().slice(0, 80),
+          displayName: chosenName,
           photoURL,
         });
-        await sendEmailVerification(cred.user);
-        onToast('success', 'Verification link sent to your email.');
+        try {
+          await sendEmailVerification(cred.user);
+          onToast('success', 'Verification link sent! Check your inbox or spam folder.');
+        } catch {
+          onToast('info', 'Account created. Tap Resend Verification Email if needed.');
+        }
       } else {
         const cred = await signInWithEmailAndPassword(auth, trimmedEmail, password);
         if (cred.user.emailVerified) {
           await ensureUserProfileDoc(cred.user);
           onToast('success', 'Welcome back to FALEX');
+        } else {
+          onToast('info', 'Please verify your email link to continue.');
         }
       }
     } catch (err: unknown) {
@@ -181,7 +217,7 @@ export const AuthScreen: React.FC<{
           <p className="mt-2 text-sm text-center text-theme-muted leading-relaxed">
             We sent a verification link to{' '}
             <span className="text-theme-text font-medium">{pendingVerificationUser.email}</span>.
-            Open the link to unlock your private couple space.
+            Open the link (check Spam/Junk too), then return here to generate your couple code or connect.
           </p>
 
           <div className="mt-6 space-y-3">

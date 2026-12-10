@@ -49,6 +49,8 @@ import { ChatScreen } from './components/ChatScreen';
 import { CalendarScreen } from './components/CalendarScreen';
 import { LoveNotesScreen } from './components/LoveNotesScreen';
 import { OurJourneyScreen } from './components/OurJourneyScreen';
+import { MemoriesScreen } from './components/MemoriesScreen';
+import { BucketListScreen } from './components/BucketListScreen';
 import { NotificationsScreen } from './components/NotificationsScreen';
 import { CompatibilityTestScreen } from './components/CompatibilityTestScreen';
 import { ProfileSettingsScreen } from './components/ProfileSettingsScreen';
@@ -638,6 +640,28 @@ function FalexAppInner() {
     if (subView.type === 'our_journey') {
       return (
         <OurJourneyScreen
+          profile={profile}
+          couple={couple}
+          onBack={() => setSubView({ type: 'none' })}
+          onToast={pushToast}
+        />
+      );
+    }
+
+    if (subView.type === 'memories') {
+      return (
+        <MemoriesScreen
+          profile={profile}
+          couple={couple}
+          onBack={() => setSubView({ type: 'none' })}
+          onToast={pushToast}
+        />
+      );
+    }
+
+    if (subView.type === 'bucket_list') {
+      return (
+        <BucketListScreen
           profile={profile}
           couple={couple}
           onBack={() => setSubView({ type: 'none' })}

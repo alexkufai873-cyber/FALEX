@@ -259,7 +259,9 @@ export type NotificationType =
   | 'partner_connected'
   | 'compatibility_complete'
   | 'compatibility_shared'
-  | 'compatibility_daily';
+  | 'compatibility_daily'
+  | 'thinking_of_you'
+  | 'bucket_list';
 
 export interface AppNotification {
   id: string;
@@ -399,6 +401,46 @@ export interface CompatibilityComparisonReport {
   summaryReflection: string;
 }
 
+export type CoupleMoodId =
+  | 'in_love'
+  | 'missing_you'
+  | 'happy'
+  | 'cozy'
+  | 'playful'
+  | 'grateful'
+  | 'tired'
+  | 'excited';
+
+export interface CoupleMood {
+  id: string;
+  coupleId: string;
+  partnerIds: string[];
+  authorId: string;
+  mood: CoupleMoodId;
+  note: string;
+  loveTapCount: number;
+  createdAt?: Timestamp;
+  updatedAt?: Timestamp;
+}
+
+export type BucketListCategory = 'date_night' | 'travel' | 'milestone' | 'cozy' | 'adventure';
+
+export interface BucketListItem {
+  id: string;
+  coupleId: string;
+  partnerIds: string[];
+  authorId: string;
+  title: string;
+  category: BucketListCategory;
+  notes: string;
+  isCompleted: boolean;
+  completedBy: string;
+  completedDate: string;
+  isFavorite: boolean;
+  createdAt?: Timestamp;
+  updatedAt?: Timestamp;
+}
+
 export type MainTab = 'home' | 'chat' | 'games' | 'calendar' | 'profile';
 
 export type SubView =
@@ -407,6 +449,8 @@ export type SubView =
   | { type: 'love_notes' }
   | { type: 'daily_challenge' }
   | { type: 'our_journey' }
+  | { type: 'memories' }
+  | { type: 'bucket_list' }
   | { type: 'notifications' }
   | {
       type: 'compatibility_test';

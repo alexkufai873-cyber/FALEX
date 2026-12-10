@@ -261,7 +261,7 @@ service cloud.firestore {
         && isValidConnectedPartners(data.partnerIds)
         && isValidId(data.createdBy)
         && data.title is string && data.title.size() >= 1 && data.title.size() <= 80
-        && data.coverUrl is string && data.coverUrl.size() <= 1000
+        && data.coverUrl is string && data.coverUrl.size() <= 1000000
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -280,7 +280,7 @@ service cloud.firestore {
         && isValidConnectedPartners(data.partnerIds)
         && isValidId(data.authorId)
         && data.albumId is string && data.albumId.size() <= 128
-        && data.photoUrl is string && data.photoUrl.size() <= 1000
+        && data.photoUrl is string && data.photoUrl.size() <= 1000000
         && data.caption is string && data.caption.size() >= 1 && data.caption.size() <= 500
         && data.memoryDate is string && data.memoryDate.size() >= 1 && data.memoryDate.size() <= 20
         && data.isFavorite is bool
@@ -350,7 +350,7 @@ service cloud.firestore {
         && isValidId(data.coupleId)
         && isValidId(data.recipientId)
         && isValidId(data.senderId)
-        && data.type in ['game_invite', 'partner_joined_game', 'memory_added', 'love_note', 'important_date', 'daily_challenge', 'partner_connected', 'compatibility_complete', 'compatibility_shared', 'compatibility_daily']
+        && data.type in ['game_invite', 'partner_joined_game', 'memory_added', 'love_note', 'important_date', 'daily_challenge', 'partner_connected', 'compatibility_complete', 'compatibility_shared', 'compatibility_daily', 'thinking_of_you', 'bucket_list']
         && data.title is string && data.title.size() >= 1 && data.title.size() <= 100
         && data.body is string && data.body.size() >= 1 && data.body.size() <= 240
         && data.targetRoute is string && data.targetRoute.size() <= 80
@@ -491,6 +491,52 @@ service cloud.firestore {
         && data.choiceId in ['A', 'B', 'C', 'D']
         && (!('note' in data) || (data.note is string && data.note.size() <= 200))
         && data.isRevealed is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCoupleMood(data) {
+      return data.keys().hasAll([
+          'id', 'coupleId', 'partnerIds', 'authorId', 'mood',
+          'note', 'loveTapCount', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'coupleId', 'partnerIds', 'authorId', 'mood',
+          'note', 'loveTapCount', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id.size() <= 180 && data.id.matches('^[a-zA-Z0-9_\\-]+$')
+        && isValidId(data.coupleId)
+        && isValidConnectedPartners(data.partnerIds)
+        && isValidId(data.authorId)
+        && data.mood in ['in_love', 'missing_you', 'happy', 'cozy', 'playful', 'grateful', 'tired', 'excited']
+        && data.note is string && data.note.size() <= 120
+        && data.loveTapCount is int && data.loveTapCount >= 0 && data.loveTapCount <= 1000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBucketListItem(data) {
+      return data.keys().hasAll([
+          'id', 'coupleId', 'partnerIds', 'authorId', 'title', 'category',
+          'notes', 'isCompleted', 'completedBy', 'completedDate', 'isFavorite',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'coupleId', 'partnerIds', 'authorId', 'title', 'category',
+          'notes', 'isCompleted', 'completedBy', 'completedDate', 'isFavorite',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.coupleId)
+        && isValidConnectedPartners(data.partnerIds)
+        && isValidId(data.authorId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.category in ['date_night', 'travel', 'milestone', 'cozy', 'adventure']
+        && data.notes is string && data.notes.size() <= 400
+        && data.isCompleted is bool
+        && data.completedBy is string && data.completedBy.size() <= 128
+        && data.completedDate is string && data.completedDate.size() <= 20
+        && data.isFavorite is bool
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -790,7 +836,10 @@ service cloud.firestore {
       allow get: if isValidId(albumId)
         && isCoupleMember(existing().coupleId)
         && request.auth.uid in existing().partnerIds;
-      allow list: if isVerified() && getUserCoupleId() != '';
+      allow list: if isVerified()
+        && getUserCoupleId() != ''
+        && existing().coupleId == getUserCoupleId()
+        && request.auth.uid in existing().partnerIds;
       allow create: if isValidId(albumId)
         && isValidAlbum(incoming())
         && incoming().id == albumId
@@ -820,7 +869,10 @@ service cloud.firestore {
       allow get: if isValidId(memoryId)
         && isCoupleMember(existing().coupleId)
         && request.auth.uid in existing().partnerIds;
-      allow list: if isVerified() && getUserCoupleId() != '';
+      allow list: if isVerified()
+        && getUserCoupleId() != ''
+        && existing().coupleId == getUserCoupleId()
+        && request.auth.uid in existing().partnerIds;
       allow create: if isValidId(memoryId)
         && isValidMemory(incoming())
         && incoming().id == memoryId
@@ -1203,6 +1255,74 @@ service cloud.firestore {
         && existsAfter(/databases/$(database)/documents/dailyCompatibilityAnswers/$('dcq_' + existing().coupleId + '_' + existing().dateKey + '_' + request.auth.uid))
         && incoming().diff(existing()).affectedKeys().hasOnly(['isRevealed', 'updatedAt']);
       allow delete: if isValidId(answerId)
+        && isCoupleMember(existing().coupleId)
+        && request.auth.uid in existing().partnerIds;
+    }
+
+    // COUPLE MOODS & LOVE TAPS
+    match /coupleMoods/{moodId} {
+      allow get: if moodId.size() <= 180 && moodId.matches('^[a-zA-Z0-9_\\-]+$')
+        && (resource == null || (isCoupleMember(existing().coupleId) && request.auth.uid in existing().partnerIds));
+      allow list: if isVerified()
+        && getUserCoupleId() != ''
+        && existing().coupleId == getUserCoupleId()
+        && request.auth.uid in existing().partnerIds;
+      allow create: if moodId.size() <= 180 && moodId.matches('^[a-zA-Z0-9_\\-]+$')
+        && isValidCoupleMood(incoming())
+        && incoming().id == moodId
+        && incoming().id == incoming().coupleId + '_' + request.auth.uid
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isCoupleMember(incoming().coupleId)
+        && request.auth.uid in incoming().partnerIds;
+      allow update: if moodId.size() <= 180 && moodId.matches('^[a-zA-Z0-9_\\-]+$')
+        && isValidCoupleMood(incoming())
+        && incoming().id == existing().id
+        && incoming().coupleId == existing().coupleId
+        && incoming().partnerIds == existing().partnerIds
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && isCoupleMember(existing().coupleId)
+        && request.auth.uid in existing().partnerIds
+        && existing().authorId == request.auth.uid
+        && incoming().diff(existing()).affectedKeys().hasOnly(['mood', 'note', 'loveTapCount', 'updatedAt']);
+      allow delete: if moodId.size() <= 180 && moodId.matches('^[a-zA-Z0-9_\\-]+$')
+        && isCoupleMember(existing().coupleId)
+        && existing().authorId == request.auth.uid;
+    }
+
+    // SHARED BUCKET LIST & DATE NIGHT PLANS
+    match /bucketListItems/{itemId} {
+      allow get: if isValidId(itemId)
+        && (resource == null || (isCoupleMember(existing().coupleId) && request.auth.uid in existing().partnerIds));
+      allow list: if isVerified()
+        && getUserCoupleId() != ''
+        && existing().coupleId == getUserCoupleId()
+        && request.auth.uid in existing().partnerIds;
+      allow create: if isValidId(itemId)
+        && isValidBucketListItem(incoming())
+        && incoming().id == itemId
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isCoupleMember(incoming().coupleId)
+        && request.auth.uid in incoming().partnerIds;
+      allow update: if isValidId(itemId)
+        && isValidBucketListItem(incoming())
+        && incoming().id == existing().id
+        && incoming().coupleId == existing().coupleId
+        && incoming().partnerIds == existing().partnerIds
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && isCoupleMember(existing().coupleId)
+        && request.auth.uid in existing().partnerIds
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'notes', 'isCompleted', 'completedBy', 'completedDate', 'isFavorite', 'updatedAt'
+        ]);
+      allow delete: if isValidId(itemId)
         && isCoupleMember(existing().coupleId)
         && request.auth.uid in existing().partnerIds;
     }

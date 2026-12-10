@@ -1,7 +1,16 @@
 import React from 'react';
 
 export const DashboardCardArt: React.FC<{
-  kind: 'games' | 'chat' | 'dates' | 'questions' | 'challenge' | 'journey' | 'compatibility';
+  kind:
+    | 'games'
+    | 'chat'
+    | 'dates'
+    | 'questions'
+    | 'challenge'
+    | 'journey'
+    | 'compatibility'
+    | 'memories'
+    | 'bucket_list';
 }> = ({ kind }) => {
   switch (kind) {
     case 'games':
@@ -49,6 +58,21 @@ export const DashboardCardArt: React.FC<{
           <circle cx="18" cy="38" r="8" style={{ fill: 'var(--accent-primary)', stroke: 'var(--accent-primary)' }} fillOpacity="0.2" strokeWidth="2.5" />
           <circle cx="46" cy="24" r="8" style={{ fill: 'var(--accent-secondary)', stroke: 'var(--accent-secondary)' }} fillOpacity="0.2" strokeWidth="2.5" />
           <path d="M25 34c5-4 9-5 14-7" style={{ stroke: 'var(--text-primary)' }} strokeOpacity="0.85" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="4 4" />
+        </svg>
+      );
+    case 'memories':
+      return (
+        <svg viewBox="0 0 64 64" fill="none" className="w-11 h-11" aria-hidden="true">
+          <rect x="10" y="14" width="44" height="36" rx="9" style={{ fill: 'var(--accent-primary)', stroke: 'var(--accent-primary)' }} fillOpacity="0.16" strokeWidth="2.5" />
+          <circle cx="24" cy="27" r="4.5" style={{ fill: 'var(--accent-secondary)' }} />
+          <path d="M16 44l11-11 8 8 6-6 9 9" style={{ stroke: 'var(--text-primary)' }} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case 'bucket_list':
+      return (
+        <svg viewBox="0 0 64 64" fill="none" className="w-11 h-11" aria-hidden="true">
+          <circle cx="32" cy="32" r="21" style={{ fill: 'var(--accent-secondary)', stroke: 'var(--accent-secondary)' }} fillOpacity="0.16" strokeWidth="2.5" />
+          <path d="M39 25l-5 13-13 5 5-13 13-5z" style={{ fill: 'var(--accent-primary)', stroke: 'var(--text-primary)' }} fillOpacity="0.85" strokeWidth="1.8" strokeLinejoin="round" />
         </svg>
       );
     case 'compatibility':

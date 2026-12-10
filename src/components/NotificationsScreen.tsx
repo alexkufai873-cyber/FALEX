@@ -1,6 +1,6 @@
 import React from 'react';
 import { doc, serverTimestamp, updateDoc, writeBatch } from 'firebase/firestore';
-import { ArrowLeft, Bell, CalendarHeart, CheckCheck, Flame, Gamepad2, Heart, HeartHandshake, Image, MessageCircleHeart } from 'lucide-react';
+import { ArrowLeft, Bell, CalendarHeart, CheckCheck, Compass, Flame, Gamepad2, Heart, HeartHandshake, HeartPulse, Image, MessageCircleHeart } from 'lucide-react';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import type { AppNotification, GameType, MainTab, SubView } from '../types/falex';
 
@@ -59,7 +59,14 @@ export const NotificationsScreen: React.FC<{
       });
       return;
     }
-    if (item.targetRoute === 'memories' || item.targetRoute === 'chat') {
+    if (item.targetRoute === 'memories') {
+      onOpenSubView({ type: 'memories' });
+    } else if (item.targetRoute === 'bucket_list') {
+      onOpenSubView({ type: 'bucket_list' });
+    } else if (item.targetRoute === 'home') {
+      onOpenSubView({ type: 'none' });
+      onNavigateTab('home');
+    } else if (item.targetRoute === 'chat') {
       onOpenSubView({ type: 'none' });
       onNavigateTab('chat');
     } else if (item.targetRoute === 'calendar') {
@@ -91,6 +98,10 @@ export const NotificationsScreen: React.FC<{
       case 'compatibility_shared':
       case 'compatibility_daily':
         return <HeartHandshake className="w-4 h-4 text-theme-accent2" />;
+      case 'thinking_of_you':
+        return <HeartPulse className="w-4 h-4 text-theme-accent" />;
+      case 'bucket_list':
+        return <Compass className="w-4 h-4 text-theme-accent2" />;
       default:
         return <Heart className="w-4 h-4 text-theme-accent" />;
     }

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { doc, serverTimestamp, updateDoc } from 'firebase/firestore';
 import { motion } from 'motion/react';
-import { ArrowLeft, CalendarHeart, Heart } from 'lucide-react';
+import { ArrowLeft, CalendarHeart, Heart, RotateCcw } from 'lucide-react';
 import { db, handleFirestoreError, OperationType, triggerHaptic } from '../lib/firebase';
 import type { Couple, UserProfile } from '../types/falex';
 
@@ -81,16 +81,46 @@ export const OurJourneyScreen: React.FC<{
     }
   };
 
+  const handleResetJourney = async () => {
+    const todayStr = new Date().toISOString().slice(0, 10);
+    setSaving(true);
+    try {
+      await updateDoc(doc(db, 'couples', couple.id), {
+        relationshipStartDate: todayStr,
+        updatedAt: serverTimestamp(),
+      });
+      setDateInput(todayStr);
+      triggerHaptic([18, 30, 18], profile.hapticsEnabled);
+      onToast('success', 'Relationship start date reset to today!');
+    } catch (error) {
+      handleFirestoreError(error, OperationType.UPDATE, `couples/${couple.id}`);
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
-    <div className="space-y-6 pt-safe">
-      <button
-        type="button"
-        onClick={onBack}
-        className="min-h-[44px] inline-flex items-center gap-2 text-sm text-theme-muted hover:text-theme-text"
-      >
-        <ArrowLeft className="w-4 h-4" />
-        Back
-      </button>
+    <div className="space-y-6 pt-safe pb-12">
+      <div className="flex items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={onBack}
+          className="min-h-[44px] inline-flex items-center gap-2 text-sm text-theme-muted hover:text-theme-text"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          Back
+        </button>
+
+        <button
+          type="button"
+          disabled={saving}
+          onClick={handleResetJourney}
+          className="min-h-[40px] px-3.5 rounded-xl bg-theme-elevated border border-theme-accent/35 text-xs font-semibold text-theme-text inline-flex items-center gap-1.5 hover:border-theme-accent"
+        >
+          <RotateCcw className="w-3.5 h-3.5 text-theme-accent" />
+          <span>Reset to Today</span>
+        </button>
+      </div>
 
       <div>
         <h1 className="font-display text-2xl sm:text-3xl font-semibold text-theme-text">

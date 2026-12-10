@@ -7,6 +7,7 @@ import { getDailyRomanticMessage } from '../data/questions';
 import type { Couple, DailyChallenge, MainTab, SubView, UserProfile } from '../types/falex';
 import { FalxLogo } from './FalxLogo';
 import { DashboardCardArt } from './DashboardIllustrations';
+import { MoodPulseCard } from './MoodPulseCard';
 import { PWAInstallButton } from './PWAInstallBanner';
 
 function computeDaysTogether(startDateStr: string): number | null {
@@ -122,6 +123,18 @@ export const HomeDashboard: React.FC<{
             : 'New daily ritual awaits',
       kind: 'challenge' as const,
       action: () => onOpenSubView({ type: 'daily_challenge' }),
+    },
+    {
+      title: 'Shared Memories',
+      subtitle: 'Photo albums & special moments',
+      kind: 'memories' as const,
+      action: () => onOpenSubView({ type: 'memories' }),
+    },
+    {
+      title: 'Bucket List',
+      subtitle: 'Date spinner & shared dreams',
+      kind: 'bucket_list' as const,
+      action: () => onOpenSubView({ type: 'bucket_list' }),
     },
     {
       title: 'Our Journey',
@@ -295,6 +308,9 @@ export const HomeDashboard: React.FC<{
         </div>
       </section>
 
+      {/* Live Partner Mood & Love Tap Check-in */}
+      <MoodPulseCard profile={profile} couple={couple} onToast={onToast} />
+
       {/* Love Notes Quick Strip */}
       <button
         type="button"
@@ -348,9 +364,9 @@ export const HomeDashboard: React.FC<{
         <ChevronRight className="w-4 h-4 text-theme-accent shrink-0" />
       </button>
 
-      {/* 6 Primary Dashboard Cards */}
+      {/* 8 Primary Dashboard Cards */}
       <section aria-label="Couple features">
-        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
           {cards.map((card, index) => (
             <motion.button
               key={card.title}

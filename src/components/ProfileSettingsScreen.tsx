@@ -10,6 +10,7 @@ import {
   Trash2,
   UserX,
   Bell,
+  Heart,
   Save,
   Search,
   Type,
@@ -462,6 +463,19 @@ export const ProfileSettingsScreen: React.FC<{
           <span>Delete Account</span>
         </button>
       </div>
+
+      {/* The FALEX Story */}
+      <footer className="rounded-3xl bg-gradient-to-br from-theme-elevated via-theme-card to-theme-bg-end border border-theme-accent/25 p-6 text-center space-y-2.5 shadow-xl">
+        <div className="w-10 h-10 mx-auto rounded-2xl bg-gradient-to-br from-theme-accent/20 to-theme-accent2/20 border border-theme-accent/30 flex items-center justify-center">
+          <Heart className="w-5 h-5 text-theme-accent fill-theme-accent" />
+        </div>
+        <h2 className="font-display text-lg font-semibold text-theme-text">
+          The FALEX Story
+        </h2>
+        <p className="text-xs sm:text-sm text-theme-muted leading-relaxed max-w-md mx-auto">
+          FALEX is an acronym for FA-Faith + LEX-Alex that represents a shared journey inspired by Alex and Faith. It is a place to celebrate love, preserve memories, and create new experiences together.
+        </p>
+      </footer>
 
       <ConfirmModal
         open={confirmDisconnect}

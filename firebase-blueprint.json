@@ -539,7 +539,7 @@
         },
         "coverUrl": {
           "type": "string",
-          "maxLength": 1000
+          "maxLength": 1000000
         },
         "createdAt": {
           "type": "string",
@@ -590,7 +590,7 @@
         },
         "photoUrl": {
           "type": "string",
-          "maxLength": 1000
+          "maxLength": 1000000
         },
         "caption": {
           "type": "string",
@@ -803,7 +803,9 @@
             "partner_connected",
             "compatibility_complete",
             "compatibility_shared",
-            "compatibility_daily"
+            "compatibility_daily",
+            "thinking_of_you",
+            "bucket_list"
           ],
           "maxLength": 40
         },
@@ -1254,6 +1256,138 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "CoupleMood": {
+      "title": "CoupleMood",
+      "description": "Live mood status and thinking-of-you love tap counter for a partner inside a connected couple.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 180,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "coupleId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "partnerIds": {
+          "type": "array"
+        },
+        "authorId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "mood": {
+          "type": "string",
+          "enum": ["in_love", "missing_you", "happy", "cozy", "playful", "grateful", "tired", "excited"],
+          "maxLength": 30
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "loveTapCount": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "coupleId",
+        "partnerIds",
+        "authorId",
+        "mood",
+        "note",
+        "loveTapCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BucketListItem": {
+      "title": "BucketListItem",
+      "description": "Shared date idea, goal, trip, or experience on a couple's bucket list.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "coupleId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "partnerIds": {
+          "type": "array"
+        },
+        "authorId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "enum": ["date_night", "travel", "milestone", "cozy", "adventure"],
+          "maxLength": 30
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "isCompleted": {
+          "type": "boolean"
+        },
+        "completedBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "completedDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "isFavorite": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "coupleId",
+        "partnerIds",
+        "authorId",
+        "title",
+        "category",
+        "notes",
+        "isCompleted",
+        "completedBy",
+        "completedDate",
+        "isFavorite",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -1324,6 +1458,14 @@
     "/dailyCompatibilityAnswers/{answerId}": {
       "schema": { "$ref": "#/entities/CompatibilityDailyAnswer" },
       "description": "Private daily compatibility answers hidden until both partners respond."
+    },
+    "/coupleMoods/{moodId}": {
+      "schema": { "$ref": "#/entities/CoupleMood" },
+      "description": "Real-time mood check-ins and thinking-of-you taps per partner."
+    },
+    "/bucketListItems/{itemId}": {
+      "schema": { "$ref": "#/entities/BucketListItem" },
+      "description": "Shared couple bucket list and date night plans."
     }
   }
 }

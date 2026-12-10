@@ -21,7 +21,7 @@
         },
         "photoURL": {
           "type": "string",
-          "maxLength": 1000
+          "maxLength": 250000
         },
         "coupleId": {
           "type": "string",
@@ -51,8 +51,15 @@
         },
         "fontFamily": {
           "type": "string",
-          "enum": ["playfair", "inter", "jakarta", "lora", "cinzel"],
-          "maxLength": 20
+          "enum": [
+            "playfair", "inter", "jakarta", "lora", "cinzel",
+            "misans", "honey_baby", "modern_loves", "pink_rose", "jasmine",
+            "can_you_feel_it", "bianca", "xdtct110", "rabbit_cute", "super_rainbow",
+            "rainbow_mt", "rain_smile", "rain_dancer", "rosemary_bold", "rosemary",
+            "comic_rosemary", "cool_jazzz", "cool_jazz_bold", "madness",
+            "a_nice_day", "always_with_you", "beautiful_melody", "fesal_mehr_rosmary"
+          ],
+          "maxLength": 40
         },
         "hapticsEnabled": {
           "type": "boolean"
@@ -110,7 +117,7 @@
         },
         "partner1Photo": {
           "type": "string",
-          "maxLength": 1000
+          "maxLength": 250000
         },
         "partner2Id": {
           "type": "string",
@@ -122,7 +129,7 @@
         },
         "partner2Photo": {
           "type": "string",
-          "maxLength": 1000
+          "maxLength": 250000
         },
         "inviteCode": {
           "type": "string",
@@ -200,7 +207,7 @@
         },
         "creatorPhoto": {
           "type": "string",
-          "maxLength": 1000
+          "maxLength": 250000
         },
         "status": {
           "type": "string",
@@ -259,6 +266,7 @@
         "gameType": {
           "type": "string",
           "enum": [
+            "truth_or_dare",
             "know_me",
             "guess_answer",
             "this_or_that",
@@ -299,6 +307,28 @@
         },
         "matchedCount": {
           "type": "integer"
+        },
+        "todPhase": {
+          "type": "string",
+          "enum": ["choosing", "writing_prompt", "answering", "reviewing"],
+          "maxLength": 30
+        },
+        "todAskerId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "todResponderId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "todChoice": {
+          "type": "string",
+          "enum": ["", "truth", "dare"],
+          "maxLength": 20
+        },
+        "todPrompt": {
+          "type": "string",
+          "maxLength": 500
         },
         "createdAt": {
           "type": "string",
@@ -434,6 +464,19 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 600
+        },
+        "mediaUrl": {
+          "type": "string",
+          "maxLength": 1000000
+        },
+        "promptText": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "todChoice": {
+          "type": "string",
+          "enum": ["", "truth", "dare"],
+          "maxLength": 20
         },
         "isRevealed": {
           "type": "boolean"
@@ -757,7 +800,10 @@
             "love_note",
             "important_date",
             "daily_challenge",
-            "partner_connected"
+            "partner_connected",
+            "compatibility_complete",
+            "compatibility_shared",
+            "compatibility_daily"
           ],
           "maxLength": 40
         },
@@ -892,7 +938,7 @@
         },
         "senderPhoto": {
           "type": "string",
-          "maxLength": 2000
+          "maxLength": 250000
         },
         "text": {
           "type": "string",
@@ -974,7 +1020,7 @@
         },
         "callerPhoto": {
           "type": "string",
-          "maxLength": 1000
+          "maxLength": 250000
         },
         "receiverId": {
           "type": "string",
@@ -1012,6 +1058,199 @@
         "receiverName",
         "callType",
         "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CompatibilityTestSession": {
+      "title": "CompatibilityTestSession",
+      "description": "Compatibility test attempt tracking independent partner submissions and completion status.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "coupleId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "partnerIds": {
+          "type": "array"
+        },
+        "attemptNumber": {
+          "type": "integer"
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["in_progress", "completed"],
+          "maxLength": 20
+        },
+        "submittedBy": {
+          "type": "array"
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "coupleId",
+        "partnerIds",
+        "attemptNumber",
+        "createdBy",
+        "status",
+        "submittedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CompatibilityTestResponse": {
+      "title": "CompatibilityTestResponse",
+      "description": "Confidential 80-question compatibility answers belonging to one partner until both partners submit.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "testId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "coupleId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "partnerIds": {
+          "type": "array"
+        },
+        "authorId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "partnerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "answers": {
+          "type": "object"
+        },
+        "isRevealed": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "testId",
+        "coupleId",
+        "partnerIds",
+        "authorId",
+        "partnerId",
+        "answers",
+        "isRevealed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CompatibilityDailyAnswer": {
+      "title": "CompatibilityDailyAnswer",
+      "description": "Partner answer to the daily compatibility question, hidden until both answer.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "coupleId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "partnerIds": {
+          "type": "array"
+        },
+        "dateKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "questionId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "partnerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "choiceId": {
+          "type": "string",
+          "enum": ["A", "B", "C", "D"],
+          "maxLength": 4
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "isRevealed": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "coupleId",
+        "partnerIds",
+        "dateKey",
+        "questionId",
+        "authorId",
+        "partnerId",
+        "choiceId",
+        "isRevealed",
         "createdAt",
         "updatedAt"
       ]
@@ -1073,6 +1312,18 @@
     "/calls/{callId}": {
       "schema": { "$ref": "#/entities/CoupleCall" },
       "description": "WebRTC audio call signaling between partners."
+    },
+    "/compatibilityTests/{testId}": {
+      "schema": { "$ref": "#/entities/CompatibilityTestSession" },
+      "description": "Couple compatibility test attempts and completion state."
+    },
+    "/compatibilityResponses/{responseId}": {
+      "schema": { "$ref": "#/entities/CompatibilityTestResponse" },
+      "description": "Private partner compatibility responses hidden until both submit."
+    },
+    "/dailyCompatibilityAnswers/{answerId}": {
+      "schema": { "$ref": "#/entities/CompatibilityDailyAnswer" },
+      "description": "Private daily compatibility answers hidden until both partners respond."
     }
   }
 }

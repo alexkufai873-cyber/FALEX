@@ -1,6 +1,6 @@
 import React from 'react';
 import { doc, serverTimestamp, updateDoc, writeBatch } from 'firebase/firestore';
-import { ArrowLeft, Bell, CalendarHeart, CheckCheck, Flame, Gamepad2, Heart, Image, MessageCircleHeart } from 'lucide-react';
+import { ArrowLeft, Bell, CalendarHeart, CheckCheck, Flame, Gamepad2, Heart, HeartHandshake, Image, MessageCircleHeart } from 'lucide-react';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import type { AppNotification, GameType, MainTab, SubView } from '../types/falex';
 
@@ -46,6 +46,19 @@ export const NotificationsScreen: React.FC<{
         return;
       }
     }
+    if (item.targetRoute.startsWith('compatibility:')) {
+      const [, arg1, arg2] = item.targetRoute.split(':');
+      if (arg1 === 'daily') {
+        onOpenSubView({ type: 'compatibility_test', initialTab: 'daily' });
+        return;
+      }
+      onOpenSubView({
+        type: 'compatibility_test',
+        initialTestId: arg2 === 'results' ? arg1 : undefined,
+        initialTab: arg2 === 'take' ? 'take' : 'overview',
+      });
+      return;
+    }
     if (item.targetRoute === 'memories' || item.targetRoute === 'chat') {
       onOpenSubView({ type: 'none' });
       onNavigateTab('chat');
@@ -74,6 +87,10 @@ export const NotificationsScreen: React.FC<{
         return <CalendarHeart className="w-4 h-4 text-theme-accent2" />;
       case 'daily_challenge':
         return <Flame className="w-4 h-4 text-theme-accent" />;
+      case 'compatibility_complete':
+      case 'compatibility_shared':
+      case 'compatibility_daily':
+        return <HeartHandshake className="w-4 h-4 text-theme-accent2" />;
       default:
         return <Heart className="w-4 h-4 text-theme-accent" />;
     }

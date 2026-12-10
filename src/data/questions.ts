@@ -129,6 +129,13 @@ export const GAME_DEFINITIONS: {
   rounds: number;
 }[] = [
   {
+    type: 'truth_or_dare',
+    title: 'Truth or Dare +',
+    subtitle: 'Ask your partner Truth or Dare, write your own challenge, and reply with text, camera, or photos.',
+    accent: 'from-theme-accent to-theme-accent2',
+    rounds: 10,
+  },
+  {
     type: 'know_me',
     title: 'How Well Do You Know Me?',
     subtitle: 'Compare instincts & calculate your live compatibility score.',
@@ -173,6 +180,18 @@ export const GAME_DEFINITIONS: {
 ];
 
 export const GAME_QUESTIONS_BY_TYPE: Record<GameType, GamePromptItem[]> = {
+  truth_or_dare: [
+    { id: 'tod_t1', optionA: 'truth', prompt: 'What is a secret crush moment you remember clearly about us?' },
+    { id: 'tod_t2', optionA: 'truth', prompt: 'What is one thing I do that always gives you butterflies?' },
+    { id: 'tod_t3', optionA: 'truth', prompt: 'What was your very honest thought after our first date?' },
+    { id: 'tod_t4', optionA: 'truth', prompt: 'What romantic dream or date idea have you been shy to suggest?' },
+    { id: 'tod_t5', optionA: 'truth', prompt: 'Which photo of us makes you smile every single time you see it?' },
+    { id: 'tod_d1', optionA: 'dare', prompt: 'Take a selfie right now making your cutest or silliest face!' },
+    { id: 'tod_d2', optionA: 'dare', prompt: 'Snap a photo of something around you that reminds you of me.' },
+    { id: 'tod_d3', optionA: 'dare', prompt: 'Write a 2-sentence love note on paper and send a photo of it.' },
+    { id: 'tod_d4', optionA: 'dare', prompt: 'Show your current view right now with a quick camera snap!' },
+    { id: 'tod_d5', optionA: 'dare', prompt: 'Share your favourite throwback photo from your gallery and explain why.' },
+  ],
   know_me: [
     {
       id: 'km_1',

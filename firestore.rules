@@ -90,7 +90,7 @@ service cloud.firestore {
         && data.uid == request.auth.uid
         && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
         && data.email is string && data.email.size() <= 200
-        && data.photoURL is string && data.photoURL.size() <= 1000
+        && data.photoURL is string && data.photoURL.size() <= 250000
         && data.coupleId is string && data.coupleId.size() <= 128
         && data.notifGames is bool
         && data.notifMemories is bool
@@ -98,7 +98,14 @@ service cloud.firestore {
         && data.notifDates is bool
         && data.themeAccent in ['pink', 'violet', 'rose']
         && (!('themeName' in data) || data.themeName in ['midnight', 'rose', 'violet', 'emerald', 'sunset'])
-        && (!('fontFamily' in data) || data.fontFamily in ['playfair', 'inter', 'jakarta', 'lora', 'cinzel'])
+        && (!('fontFamily' in data) || data.fontFamily in [
+          'playfair', 'inter', 'jakarta', 'lora', 'cinzel',
+          'misans', 'honey_baby', 'modern_loves', 'pink_rose', 'jasmine',
+          'can_you_feel_it', 'bianca', 'xdtct110', 'rabbit_cute', 'super_rainbow',
+          'rainbow_mt', 'rain_smile', 'rain_dancer', 'rosemary_bold', 'rosemary',
+          'comic_rosemary', 'cool_jazzz', 'cool_jazz_bold', 'madness',
+          'a_nice_day', 'always_with_you', 'beautiful_melody', 'fesal_mehr_rosmary'
+        ])
         && data.hapticsEnabled is bool
         && data.privacyHidePreviews is bool
         && data.createdAt is timestamp
@@ -120,10 +127,10 @@ service cloud.firestore {
         && isValidPartnerList(data.partnerIds)
         && isValidId(data.partner1Id)
         && data.partner1Name is string && data.partner1Name.size() <= 80
-        && data.partner1Photo is string && data.partner1Photo.size() <= 1000
+        && data.partner1Photo is string && data.partner1Photo.size() <= 250000
         && data.partner2Id is string && data.partner2Id.size() <= 128
         && data.partner2Name is string && data.partner2Name.size() <= 80
-        && data.partner2Photo is string && data.partner2Photo.size() <= 1000
+        && data.partner2Photo is string && data.partner2Photo.size() <= 250000
         && isValidCode(data.inviteCode)
         && data.status in ['waiting', 'connected']
         && data.relationshipStartDate is string && data.relationshipStartDate.size() <= 20
@@ -145,7 +152,7 @@ service cloud.firestore {
         && isValidId(data.coupleId)
         && isValidId(data.creatorId)
         && data.creatorName is string && data.creatorName.size() <= 80
-        && data.creatorPhoto is string && data.creatorPhoto.size() <= 1000
+        && data.creatorPhoto is string && data.creatorPhoto.size() <= 250000
         && data.status in ['pending', 'accepted', 'cancelled']
         && data.acceptedBy is string && data.acceptedBy.size() <= 128
         && data.createdAt is timestamp
@@ -163,13 +170,15 @@ service cloud.firestore {
           'id', 'coupleId', 'partnerIds', 'roomCode', 'gameType',
           'hostId', 'guestId', 'status', 'currentQuestionIndex',
           'totalQuestions', 'questionIds', 'roundSubmittedBy',
-          'score', 'matchedCount', 'createdAt', 'updatedAt'
+          'score', 'matchedCount',
+          'todPhase', 'todAskerId', 'todResponderId', 'todChoice', 'todPrompt',
+          'createdAt', 'updatedAt'
         ])
         && isValidId(data.id)
         && isValidId(data.coupleId)
         && isValidPartnerList(data.partnerIds)
         && isValidCode(data.roomCode)
-        && data.gameType in ['know_me', 'guess_answer', 'this_or_that', 'would_you_rather', 'who_more_likely', 'complete_sentence']
+        && data.gameType in ['truth_or_dare', 'know_me', 'guess_answer', 'this_or_that', 'would_you_rather', 'who_more_likely', 'complete_sentence']
         && isValidId(data.hostId)
         && data.guestId is string && data.guestId.size() <= 128
         && data.status in ['waiting', 'ready', 'playing', 'completed']
@@ -179,6 +188,11 @@ service cloud.firestore {
         && data.roundSubmittedBy is list && data.roundSubmittedBy.size() <= 2
         && data.score is int && data.score >= 0 && data.score <= 1000
         && data.matchedCount is int && data.matchedCount >= 0 && data.matchedCount <= 50
+        && (!('todPhase' in data) || data.todPhase in ['choosing', 'writing_prompt', 'answering', 'reviewing'])
+        && (!('todAskerId' in data) || (data.todAskerId is string && data.todAskerId.size() <= 128))
+        && (!('todResponderId' in data) || (data.todResponderId is string && data.todResponderId.size() <= 128))
+        && (!('todChoice' in data) || data.todChoice in ['', 'truth', 'dare'])
+        && (!('todPrompt' in data) || (data.todPrompt is string && data.todPrompt.size() <= 500))
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -213,6 +227,7 @@ service cloud.firestore {
         && data.keys().hasOnly([
           'id', 'coupleId', 'partnerIds', 'roomId', 'questionId',
           'questionIndex', 'authorId', 'partnerId', 'answerText',
+          'mediaUrl', 'promptText', 'todChoice',
           'isRevealed', 'isFavorite', 'createdAt', 'updatedAt'
         ])
         && isValidAnswerId(data.id)
@@ -225,6 +240,9 @@ service cloud.firestore {
         && isValidId(data.partnerId)
         && data.authorId != data.partnerId
         && data.answerText is string && data.answerText.size() >= 1 && data.answerText.size() <= 600
+        && (!('mediaUrl' in data) || (data.mediaUrl is string && data.mediaUrl.size() <= 1000000))
+        && (!('promptText' in data) || (data.promptText is string && data.promptText.size() <= 500))
+        && (!('todChoice' in data) || data.todChoice in ['', 'truth', 'dare'])
         && data.isRevealed is bool
         && data.isFavorite is bool
         && data.createdAt is timestamp
@@ -332,7 +350,7 @@ service cloud.firestore {
         && isValidId(data.coupleId)
         && isValidId(data.recipientId)
         && isValidId(data.senderId)
-        && data.type in ['game_invite', 'partner_joined_game', 'memory_added', 'love_note', 'important_date', 'daily_challenge', 'partner_connected']
+        && data.type in ['game_invite', 'partner_joined_game', 'memory_added', 'love_note', 'important_date', 'daily_challenge', 'partner_connected', 'compatibility_complete', 'compatibility_shared', 'compatibility_daily']
         && data.title is string && data.title.size() >= 1 && data.title.size() <= 100
         && data.body is string && data.body.size() >= 1 && data.body.size() <= 240
         && data.targetRoute is string && data.targetRoute.size() <= 80
@@ -377,7 +395,7 @@ service cloud.firestore {
         && isValidConnectedPartners(data.partnerIds)
         && isValidId(data.senderId)
         && data.senderName is string && data.senderName.size() <= 100
-        && data.senderPhoto is string && data.senderPhoto.size() <= 2000
+        && data.senderPhoto is string && data.senderPhoto.size() <= 250000
         && data.text is string && data.text.size() <= 5000
         && data.mediaUrl is string && data.mediaUrl.size() <= 1000000
         && (!('mediaType' in data) || data.mediaType in ['text', 'image', 'audio', 'video', 'call'])
@@ -401,10 +419,78 @@ service cloud.firestore {
         && isValidId(data.callerId)
         && isValidId(data.receiverId)
         && data.callerName is string && data.callerName.size() <= 80
-        && data.callerPhoto is string && data.callerPhoto.size() <= 1000
+        && data.callerPhoto is string && data.callerPhoto.size() <= 250000
         && data.receiverName is string && data.receiverName.size() <= 80
         && data.callType in ['audio']
         && data.status in ['ringing', 'accepted', 'declined', 'ended', 'missed']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCompatibilityTest(data) {
+      return data.keys().hasAll([
+          'id', 'coupleId', 'partnerIds', 'attemptNumber', 'createdBy',
+          'status', 'submittedBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'coupleId', 'partnerIds', 'attemptNumber', 'createdBy',
+          'status', 'submittedBy', 'completedAt', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.coupleId)
+        && isValidConnectedPartners(data.partnerIds)
+        && data.attemptNumber is int && data.attemptNumber >= 1 && data.attemptNumber <= 500
+        && isValidId(data.createdBy)
+        && data.status in ['in_progress', 'completed']
+        && data.submittedBy is list && data.submittedBy.size() <= 2
+        && (data.submittedBy.size() == 0 || (data.submittedBy[0] is string && data.submittedBy[0].size() <= 128))
+        && (!('completedAt' in data) || data.completedAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCompatibilityResponse(data) {
+      return data.keys().hasAll([
+          'id', 'testId', 'coupleId', 'partnerIds', 'authorId', 'partnerId',
+          'answers', 'isRevealed', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'testId', 'coupleId', 'partnerIds', 'authorId', 'partnerId',
+          'answers', 'isRevealed', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.testId)
+        && isValidId(data.coupleId)
+        && isValidConnectedPartners(data.partnerIds)
+        && isValidId(data.authorId)
+        && isValidId(data.partnerId)
+        && data.authorId != data.partnerId
+        && data.answers is map && data.answers.size() == 80
+        && data.isRevealed is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDailyCompatibilityAnswer(data) {
+      return data.keys().hasAll([
+          'id', 'coupleId', 'partnerIds', 'dateKey', 'questionId',
+          'authorId', 'partnerId', 'choiceId', 'isRevealed', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'coupleId', 'partnerIds', 'dateKey', 'questionId',
+          'authorId', 'partnerId', 'choiceId', 'note', 'isRevealed', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.coupleId)
+        && isValidConnectedPartners(data.partnerIds)
+        && data.dateKey is string && data.dateKey.size() >= 1 && data.dateKey.size() <= 20
+        && isValidId(data.questionId)
+        && isValidId(data.authorId)
+        && isValidId(data.partnerId)
+        && data.authorId != data.partnerId
+        && data.choiceId in ['A', 'B', 'C', 'D']
+        && (!('note' in data) || (data.note is string && data.note.size() <= 200))
+        && data.isRevealed is bool
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -439,7 +525,7 @@ service cloud.firestore {
 
     // COUPLES (Max 2 members; partner2 joins via invitation)
     match /couples/{coupleId} {
-      allow get: if isValidId(coupleId) && isVerified() && request.auth.uid in existing().partnerIds;
+      allow get: if isValidId(coupleId) && isVerified() && (resource == null || request.auth.uid in existing().partnerIds);
       allow list: if isVerified() && request.auth.uid in existing().partnerIds;
       allow create: if isValidId(coupleId)
         && isVerified()
@@ -582,14 +668,17 @@ service cloud.firestore {
             existing().status == 'ready'
             && request.auth.uid == existing().hostId
             && incoming().status == 'playing'
-            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'todPhase', 'todAskerId', 'todResponderId', 'todChoice', 'todPrompt', 'updatedAt'
+            ])
           )
-          // Action 3: Playing round state update (submit, advance round, score, complete)
+          // Action 3: Playing round state update (submit, advance round, Truth or Dare turns, score, complete)
           || (
             existing().status == 'playing'
             && incoming().status in ['playing', 'completed']
             && incoming().diff(existing()).affectedKeys().hasOnly([
-              'currentQuestionIndex', 'roundSubmittedBy', 'score', 'matchedCount', 'status', 'updatedAt'
+              'currentQuestionIndex', 'roundSubmittedBy', 'score', 'matchedCount', 'status',
+              'todPhase', 'todAskerId', 'todResponderId', 'todChoice', 'todPrompt', 'updatedAt'
             ])
           )
         );
@@ -655,6 +744,11 @@ service cloud.firestore {
           || (
             incoming().isRevealed == true
             && exists(/databases/$(database)/documents/gameAnswers/$(incoming().roomId + '_' + incoming().questionId + '_q' + string(incoming().questionIndex) + '_' + incoming().partnerId))
+          )
+          // Truth or Dare single-responder turn may reveal immediately
+          || (
+            incoming().isRevealed == true
+            && get(/databases/$(database)/documents/gameRooms/$(incoming().roomId)).data.gameType == 'truth_or_dare'
           )
         );
       allow update: if isValidAnswerId(answerId)
@@ -939,6 +1033,176 @@ service cloud.firestore {
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time;
       allow delete: if isValidId(callId)
+        && isCoupleMember(existing().coupleId)
+        && request.auth.uid in existing().partnerIds;
+    }
+
+    // COMPATIBILITY TEST SESSIONS
+    match /compatibilityTests/{testId} {
+      allow get: if isValidId(testId)
+        && (resource == null || (isCoupleMember(existing().coupleId) && request.auth.uid in existing().partnerIds));
+      allow list: if isVerified()
+        && getUserCoupleId() != ''
+        && existing().coupleId == getUserCoupleId()
+        && request.auth.uid in existing().partnerIds;
+      allow create: if isValidId(testId)
+        && isValidCompatibilityTest(incoming())
+        && incoming().id == testId
+        && incoming().createdBy == request.auth.uid
+        && incoming().status == 'in_progress'
+        && incoming().submittedBy.size() == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isCoupleMember(incoming().coupleId)
+        && request.auth.uid in incoming().partnerIds;
+      allow update: if isValidId(testId)
+        && isValidCompatibilityTest(incoming())
+        && incoming().id == existing().id
+        && incoming().coupleId == existing().coupleId
+        && incoming().partnerIds == existing().partnerIds
+        && incoming().attemptNumber == existing().attemptNumber
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && existing().status == 'in_progress'
+        && isCoupleMember(existing().coupleId)
+        && request.auth.uid in existing().partnerIds
+        && (
+          // Action 1: First partner submits their private 80 answers
+          (
+            existing().submittedBy.size() == 0
+            && incoming().submittedBy.size() == 1
+            && request.auth.uid in incoming().submittedBy
+            && incoming().status == 'in_progress'
+            && existsAfter(/databases/$(database)/documents/compatibilityResponses/$(testId + '_' + request.auth.uid))
+            && incoming().diff(existing()).affectedKeys().hasOnly(['submittedBy', 'updatedAt'])
+          )
+          // Action 2: Second partner submits and completes the compatibility test atomically
+          || (
+            existing().submittedBy.size() == 1
+            && !(request.auth.uid in existing().submittedBy)
+            && incoming().submittedBy.size() == 2
+            && existing().submittedBy[0] in incoming().submittedBy
+            && request.auth.uid in incoming().submittedBy
+            && incoming().status == 'completed'
+            && incoming().completedAt == request.time
+            && existsAfter(/databases/$(database)/documents/compatibilityResponses/$(testId + '_' + request.auth.uid))
+            && incoming().diff(existing()).affectedKeys().hasOnly(['submittedBy', 'status', 'completedAt', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(testId)
+        && isCoupleMember(existing().coupleId)
+        && request.auth.uid in existing().partnerIds;
+    }
+
+    // COMPATIBILITY TEST RESPONSES (Strictly private until BOTH partners finish)
+    match /compatibilityResponses/{responseId} {
+      allow get: if isValidId(responseId)
+        && isCoupleMember(existing().coupleId)
+        && request.auth.uid in existing().partnerIds
+        && (existing().authorId == request.auth.uid || existing().isRevealed == true);
+      allow list: if isVerified()
+        && getUserCoupleId() != ''
+        && existing().coupleId == getUserCoupleId()
+        && request.auth.uid in existing().partnerIds
+        && (existing().authorId == request.auth.uid || existing().isRevealed == true);
+      allow create: if isValidId(responseId)
+        && isValidCompatibilityResponse(incoming())
+        && incoming().id == responseId
+        && incoming().id == incoming().testId + '_' + request.auth.uid
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isCoupleMember(incoming().coupleId)
+        && request.auth.uid in incoming().partnerIds
+        && incoming().partnerId in incoming().partnerIds
+        && exists(/databases/$(database)/documents/compatibilityTests/$(incoming().testId))
+        && (
+          // First partner to submit MUST set isRevealed = false
+          (
+            incoming().isRevealed == false
+            && !exists(/databases/$(database)/documents/compatibilityResponses/$(incoming().testId + '_' + incoming().partnerId))
+          )
+          // Second partner to submit may set isRevealed = true if partner's response already exists
+          || (
+            incoming().isRevealed == true
+            && exists(/databases/$(database)/documents/compatibilityResponses/$(incoming().testId + '_' + incoming().partnerId))
+          )
+        );
+      allow update: if isValidId(responseId)
+        && isValidCompatibilityResponse(incoming())
+        && incoming().id == existing().id
+        && incoming().testId == existing().testId
+        && incoming().coupleId == existing().coupleId
+        && incoming().partnerIds == existing().partnerIds
+        && incoming().authorId == existing().authorId
+        && incoming().partnerId == existing().partnerId
+        && incoming().answers == existing().answers
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && isCoupleMember(existing().coupleId)
+        && request.auth.uid in existing().partnerIds
+        && existing().isRevealed == false
+        && incoming().isRevealed == true
+        && request.auth.uid == existing().partnerId
+        && existsAfter(/databases/$(database)/documents/compatibilityResponses/$(existing().testId + '_' + request.auth.uid))
+        && incoming().diff(existing()).affectedKeys().hasOnly(['isRevealed', 'updatedAt']);
+      allow delete: if isValidId(responseId)
+        && isCoupleMember(existing().coupleId)
+        && request.auth.uid in existing().partnerIds;
+    }
+
+    // DAILY COMPATIBILITY QUESTION ANSWERS (Strictly private until BOTH answer)
+    match /dailyCompatibilityAnswers/{answerId} {
+      allow get: if isValidId(answerId)
+        && isCoupleMember(existing().coupleId)
+        && request.auth.uid in existing().partnerIds
+        && (existing().authorId == request.auth.uid || existing().isRevealed == true);
+      allow list: if isVerified()
+        && getUserCoupleId() != ''
+        && existing().coupleId == getUserCoupleId()
+        && request.auth.uid in existing().partnerIds
+        && (existing().authorId == request.auth.uid || existing().isRevealed == true);
+      allow create: if isValidId(answerId)
+        && isValidDailyCompatibilityAnswer(incoming())
+        && incoming().id == answerId
+        && incoming().id == 'dcq_' + incoming().coupleId + '_' + incoming().dateKey + '_' + request.auth.uid
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isCoupleMember(incoming().coupleId)
+        && request.auth.uid in incoming().partnerIds
+        && incoming().partnerId in incoming().partnerIds
+        && (
+          (
+            incoming().isRevealed == false
+            && !exists(/databases/$(database)/documents/dailyCompatibilityAnswers/$('dcq_' + incoming().coupleId + '_' + incoming().dateKey + '_' + incoming().partnerId))
+          )
+          || (
+            incoming().isRevealed == true
+            && exists(/databases/$(database)/documents/dailyCompatibilityAnswers/$('dcq_' + incoming().coupleId + '_' + incoming().dateKey + '_' + incoming().partnerId))
+          )
+        );
+      allow update: if isValidId(answerId)
+        && isValidDailyCompatibilityAnswer(incoming())
+        && incoming().id == existing().id
+        && incoming().coupleId == existing().coupleId
+        && incoming().partnerIds == existing().partnerIds
+        && incoming().dateKey == existing().dateKey
+        && incoming().questionId == existing().questionId
+        && incoming().authorId == existing().authorId
+        && incoming().partnerId == existing().partnerId
+        && incoming().choiceId == existing().choiceId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && isCoupleMember(existing().coupleId)
+        && request.auth.uid in existing().partnerIds
+        && existing().isRevealed == false
+        && incoming().isRevealed == true
+        && request.auth.uid == existing().partnerId
+        && existsAfter(/databases/$(database)/documents/dailyCompatibilityAnswers/$('dcq_' + existing().coupleId + '_' + existing().dateKey + '_' + request.auth.uid))
+        && incoming().diff(existing()).affectedKeys().hasOnly(['isRevealed', 'updatedAt']);
+      allow delete: if isValidId(answerId)
         && isCoupleMember(existing().coupleId)
         && request.auth.uid in existing().partnerIds;
     }

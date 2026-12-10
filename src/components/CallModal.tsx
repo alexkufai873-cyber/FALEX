@@ -328,7 +328,7 @@ export const CallModal: React.FC<{
           partnerIds: couple.partnerIds,
           senderId: profile.uid,
           senderName: (profile.displayName || 'Me').slice(0, 80),
-          senderPhoto: (profile.photoURL || '').slice(0, 1000),
+          senderPhoto: (profile.photoURL || '').slice(0, 250000),
           text: `📞 Audio Call${durationText}`,
           mediaUrl: '',
           mediaType: 'call',

@@ -1,12 +1,17 @@
 import React, { useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import {
+  collection,
+  deleteDoc,
   doc,
   getDoc,
+  getDocs,
+  limit,
+  query,
   serverTimestamp,
   setDoc,
+  where,
   writeBatch,
-  deleteDoc,
 } from 'firebase/firestore';
 import confetti from 'canvas-confetti';
 import { Check, Copy, Heart, Link2, LogOut, Share2, Sparkles, UserPlus } from 'lucide-react';
@@ -29,8 +34,10 @@ function generateSixCharCode(): string {
 export const CoupleConnectScreen: React.FC<{
   profile: UserProfile;
   couple: Couple | null;
+  onCoupleReady: (couple: Couple) => void;
+  onCoupleCleared: () => void;
   onToast: (type: 'success' | 'error' | 'info', text: string) => void;
-}> = ({ profile, couple, onToast }) => {
+}> = ({ profile, couple, onCoupleReady, onCoupleCleared, onToast }) => {
   const [joinCode, setJoinCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -54,6 +61,36 @@ export const CoupleConnectScreen: React.FC<{
         }
       }
 
+      // Reuse existing waiting or connected couple if one already exists for this user
+      const existingCouplesSnap = await getDocs(
+        query(
+          collection(db, 'couples'),
+          where('partnerIds', 'array-contains', profile.uid),
+          limit(5)
+        )
+      ).catch(() => null);
+
+      if (existingCouplesSnap && !existingCouplesSnap.empty) {
+        const docs = existingCouplesSnap.docs.map((d) => d.data() as Couple);
+        const existingConnected = docs.find((c) => c.status === 'connected');
+        if (existingConnected) {
+          onCoupleReady(existingConnected);
+          onToast('success', 'Reconnected to your private couple space!');
+          return;
+        }
+        const existingWaiting = docs.find((c) => c.status === 'waiting');
+        if (existingWaiting) {
+          await setDoc(
+            doc(db, 'users', profile.uid),
+            { coupleId: existingWaiting.id, updatedAt: serverTimestamp() },
+            { merge: true }
+          ).catch(() => {});
+          onCoupleReady(existingWaiting);
+          onToast('success', 'Your private couple code is ready!');
+          return;
+        }
+      }
+
       const coupleId = `cpl_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
       let code = generateSixCharCode();
       for (let attempt = 0; attempt < 5; attempt++) {
@@ -63,14 +100,14 @@ export const CoupleConnectScreen: React.FC<{
       }
 
       const safeName = (profile.displayName || 'Partner').trim().slice(0, 80) || 'Partner';
-      const safePhoto = (profile.photoURL || '').slice(0, 1000);
+      const safePhoto = (profile.photoURL || '').slice(0, 250000);
 
       const batch = writeBatch(db);
       const coupleRef = doc(db, 'couples', coupleId);
       const invRef = doc(db, 'invitations', code);
       const userRef = doc(db, 'users', profile.uid);
 
-      batch.set(coupleRef, {
+      const newCouplePayload: Couple = {
         id: coupleId,
         partnerIds: [profile.uid],
         partner1Id: profile.uid,
@@ -83,6 +120,10 @@ export const CoupleConnectScreen: React.FC<{
         status: 'waiting',
         relationshipStartDate: '',
         dailyMessage: 'Two hearts, one private space.',
+      };
+
+      batch.set(coupleRef, {
+        ...newCouplePayload,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
@@ -105,6 +146,7 @@ export const CoupleConnectScreen: React.FC<{
       });
 
       await batch.commit();
+      onCoupleReady(newCouplePayload);
       triggerHaptic(18, profile.hapticsEnabled);
       onToast('success', 'Your private couple code is ready!');
     } catch (error) {
@@ -164,7 +206,7 @@ export const CoupleConnectScreen: React.FC<{
       }
 
       const safeName = (profile.displayName || 'Partner').trim().slice(0, 80) || 'Partner';
-      const safePhoto = (profile.photoURL || '').slice(0, 1000);
+      const safePhoto = (profile.photoURL || '').slice(0, 250000);
 
       const batch = writeBatch(db);
       const coupleRef = doc(db, 'couples', invitation.coupleId);
@@ -193,6 +235,34 @@ export const CoupleConnectScreen: React.FC<{
 
       await batch.commit();
 
+      // Immediately read and hydrate connected Couple state so joining phone enters the app without waiting
+      let connectedCouple: Couple | null = null;
+      try {
+        const freshCoupleSnap = await getDoc(coupleRef);
+        if (freshCoupleSnap.exists()) {
+          connectedCouple = freshCoupleSnap.data() as Couple;
+        }
+      } catch {
+        // Fallback below if immediate getDoc races
+      }
+
+      if (!connectedCouple) {
+        connectedCouple = {
+          id: invitation.coupleId,
+          partnerIds: [invitation.creatorId, profile.uid],
+          partner1Id: invitation.creatorId,
+          partner1Name: invitation.creatorName || 'Partner',
+          partner1Photo: invitation.creatorPhoto || '',
+          partner2Id: profile.uid,
+          partner2Name: safeName,
+          partner2Photo: safePhoto,
+          inviteCode: invitation.code,
+          status: 'connected',
+          relationshipStartDate: '',
+          dailyMessage: 'Two hearts, one private space.',
+        };
+      }
+
       try {
         const notifId = `notif_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
         await setDoc(doc(db, 'notifications', notifId), {
@@ -220,6 +290,7 @@ export const CoupleConnectScreen: React.FC<{
       const c3 = styles.getPropertyValue('--text-primary').trim() || '#FFF7FA';
       confetti({ particleCount: 70, spread: 65, origin: { y: 0.6 }, colors: [c1, c2, c3] });
       onToast('success', `Connected with ${invitation.creatorName}!`);
+      onCoupleReady(connectedCouple);
     } catch (error) {
       console.error('Error joining couple:', error);
       const msg = error instanceof Error ? error.message : '';
@@ -304,6 +375,7 @@ export const CoupleConnectScreen: React.FC<{
       await batch.commit();
       await deleteDoc(doc(db, 'invitations', couple.inviteCode)).catch(() => {});
       await deleteDoc(doc(db, 'couples', couple.id)).catch(() => {});
+      onCoupleCleared();
       setConfirmCancelOpen(false);
       onToast('info', 'Waiting room cancelled. You can now enter a partner code.');
     } catch (error) {

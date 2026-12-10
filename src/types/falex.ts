@@ -2,7 +2,35 @@ import type { Timestamp } from 'firebase/firestore';
 
 export type ThemeAccent = 'pink' | 'violet' | 'rose';
 export type ThemeName = 'midnight' | 'rose' | 'violet' | 'emerald' | 'sunset';
-export type FontFamily = 'playfair' | 'inter' | 'jakarta' | 'lora' | 'cinzel';
+export type FontFamily =
+  | 'playfair'
+  | 'inter'
+  | 'jakarta'
+  | 'lora'
+  | 'cinzel'
+  | 'misans'
+  | 'honey_baby'
+  | 'modern_loves'
+  | 'pink_rose'
+  | 'jasmine'
+  | 'can_you_feel_it'
+  | 'bianca'
+  | 'xdtct110'
+  | 'rabbit_cute'
+  | 'super_rainbow'
+  | 'rainbow_mt'
+  | 'rain_smile'
+  | 'rain_dancer'
+  | 'rosemary_bold'
+  | 'rosemary'
+  | 'comic_rosemary'
+  | 'cool_jazzz'
+  | 'cool_jazz_bold'
+  | 'madness'
+  | 'a_nice_day'
+  | 'always_with_you'
+  | 'beautiful_melody'
+  | 'fesal_mehr_rosmary';
 
 export interface UserProfile {
   uid: string;
@@ -54,12 +82,16 @@ export interface Invitation {
 }
 
 export type GameType =
+  | 'truth_or_dare'
   | 'know_me'
   | 'guess_answer'
   | 'this_or_that'
   | 'would_you_rather'
   | 'who_more_likely'
   | 'complete_sentence';
+
+export type TodPhase = 'choosing' | 'writing_prompt' | 'answering' | 'reviewing';
+export type TodChoice = '' | 'truth' | 'dare';
 
 export interface GameRoom {
   id: string;
@@ -76,6 +108,11 @@ export interface GameRoom {
   roundSubmittedBy: string[];
   score: number;
   matchedCount: number;
+  todPhase?: TodPhase;
+  todAskerId?: string;
+  todResponderId?: string;
+  todChoice?: TodChoice;
+  todPrompt?: string;
   createdAt?: Timestamp;
   updatedAt?: Timestamp;
 }
@@ -103,6 +140,9 @@ export interface GameAnswer {
   authorId: string;
   partnerId: string;
   answerText: string;
+  mediaUrl?: string;
+  promptText?: string;
+  todChoice?: TodChoice;
   isRevealed: boolean;
   isFavorite: boolean;
   createdAt?: Timestamp;
@@ -216,7 +256,10 @@ export type NotificationType =
   | 'love_note'
   | 'important_date'
   | 'daily_challenge'
-  | 'partner_connected';
+  | 'partner_connected'
+  | 'compatibility_complete'
+  | 'compatibility_shared'
+  | 'compatibility_daily';
 
 export interface AppNotification {
   id: string;
@@ -245,6 +288,117 @@ export interface DailyChallenge {
   updatedAt?: Timestamp;
 }
 
+export type CompatibilityCategoryId =
+  | 'love_languages'
+  | 'communication'
+  | 'personality'
+  | 'trust_understanding'
+  | 'future_goals'
+  | 'lifestyle'
+  | 'emotional_connection'
+  | 'fun_interests';
+
+export interface CompatibilityChoice {
+  id: 'A' | 'B' | 'C' | 'D';
+  label: string;
+  cluster: string;
+  summary: string;
+}
+
+export interface CompatibilityQuestion {
+  id: string;
+  categoryId: CompatibilityCategoryId;
+  topic: string;
+  prompt: string;
+  choices: [CompatibilityChoice, CompatibilityChoice, CompatibilityChoice, CompatibilityChoice];
+  conversationStarter: string;
+}
+
+export interface CompatibilityCategoryMeta {
+  id: CompatibilityCategoryId;
+  title: string;
+  shortTitle: string;
+  description: string;
+}
+
+export interface CompatibilityTestSession {
+  id: string;
+  coupleId: string;
+  partnerIds: string[];
+  attemptNumber: number;
+  createdBy: string;
+  status: 'in_progress' | 'completed';
+  submittedBy: string[];
+  completedAt?: Timestamp;
+  createdAt?: Timestamp;
+  updatedAt?: Timestamp;
+}
+
+export interface CompatibilityTestResponse {
+  id: string;
+  testId: string;
+  coupleId: string;
+  partnerIds: string[];
+  authorId: string;
+  partnerId: string;
+  answers: Record<string, 'A' | 'B' | 'C' | 'D'>;
+  isRevealed: boolean;
+  createdAt?: Timestamp;
+  updatedAt?: Timestamp;
+}
+
+export interface CompatibilityDailyAnswer {
+  id: string;
+  coupleId: string;
+  partnerIds: string[];
+  dateKey: string;
+  questionId: string;
+  authorId: string;
+  partnerId: string;
+  choiceId: 'A' | 'B' | 'C' | 'D';
+  note?: string;
+  isRevealed: boolean;
+  createdAt?: Timestamp;
+  updatedAt?: Timestamp;
+}
+
+export interface CompatibilityCategoryScore {
+  categoryId: CompatibilityCategoryId;
+  title: string;
+  shortTitle: string;
+  score: number;
+  exactMatches: number;
+  similarPreferences: number;
+  differences: number;
+  highlight: string;
+}
+
+export interface CompatibilityComparisonItem {
+  question: CompatibilityQuestion;
+  myChoice: CompatibilityChoice;
+  partnerChoice: CompatibilityChoice;
+  matchTier: 'exact' | 'similar' | 'different';
+  points: number;
+}
+
+export interface CompatibilityComparisonReport {
+  overallScore: number;
+  categoryScores: CompatibilityCategoryScore[];
+  sharedInterests: CompatibilityComparisonItem[];
+  similarPreferences: CompatibilityComparisonItem[];
+  differencesAndTopics: CompatibilityComparisonItem[];
+  conversationSuggestions: {
+    id: string;
+    categoryTitle: string;
+    topic: string;
+    suggestion: string;
+    myLabel: string;
+    partnerLabel: string;
+  }[];
+  summaryHeadline: string;
+  summaryReflection: string;
+}
+
 export type MainTab = 'home' | 'chat' | 'games' | 'calendar' | 'profile';
 
 export type SubView =
@@ -254,4 +408,9 @@ export type SubView =
   | { type: 'daily_challenge' }
   | { type: 'our_journey' }
   | { type: 'notifications' }
+  | {
+      type: 'compatibility_test';
+      initialTestId?: string;
+      initialTab?: 'overview' | 'take' | 'daily' | 'history';
+    }
   | { type: 'game_lobby'; gameType: GameType; roomId?: string };

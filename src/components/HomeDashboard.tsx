@@ -325,6 +325,29 @@ export const HomeDashboard: React.FC<{
         <ChevronRight className="w-4 h-4 text-theme-muted shrink-0" />
       </button>
 
+      {/* Compatibility Test Spotlight Card */}
+      <button
+        type="button"
+        onClick={() => {
+          triggerHaptic(10, profile.hapticsEnabled);
+          onOpenSubView({ type: 'compatibility_test' });
+        }}
+        className="w-full rounded-3xl bg-gradient-to-r from-theme-elevated via-theme-card to-theme-elevated border border-theme-accent/35 px-5 py-4 flex items-center justify-between gap-4 text-left hover:border-theme-accent/65 transition-colors shadow-xl"
+      >
+        <div className="flex items-center gap-3.5">
+          <DashboardCardArt kind="compatibility" />
+          <div>
+            <div className="text-sm sm:text-base font-display font-semibold text-theme-text">
+              Compatibility Test
+            </div>
+            <div className="text-xs text-theme-muted mt-0.5">
+              8 categories · Daily question · Independent partner quiz &amp; insights
+            </div>
+          </div>
+        </div>
+        <ChevronRight className="w-4 h-4 text-theme-accent shrink-0" />
+      </button>
+
       {/* 6 Primary Dashboard Cards */}
       <section aria-label="Couple features">
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">

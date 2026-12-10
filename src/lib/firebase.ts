@@ -130,3 +130,33 @@ export async function resizeImageToBlob(
     img.src = objectUrl;
   });
 }
+
+export async function fileToCompressedDataUrl(
+  file: File,
+  maxWidth = 280,
+  quality = 0.78,
+  maxChars = 200000
+): Promise<string> {
+  const toDataUrl = (blob: Blob) =>
+    new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        if (typeof reader.result === 'string') resolve(reader.result);
+        else reject(new Error('Failed to encode image'));
+      };
+      reader.onerror = () => reject(new Error('Failed to read image'));
+      reader.readAsDataURL(blob);
+    });
+
+  let dataUrl = await toDataUrl(await resizeImageToBlob(file, maxWidth, quality));
+  if (dataUrl.length > maxChars) {
+    dataUrl = await toDataUrl(await resizeImageToBlob(file, Math.round(maxWidth * 0.7), 0.65));
+  }
+  if (dataUrl.length > maxChars) {
+    dataUrl = await toDataUrl(await resizeImageToBlob(file, 160, 0.55));
+  }
+  if (dataUrl.length > maxChars) {
+    throw new Error('Image is still too large after compression.');
+  }
+  return dataUrl;
+}

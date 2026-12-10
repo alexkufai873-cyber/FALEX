@@ -10,7 +10,7 @@ import {
   setDoc,
   where,
 } from 'firebase/firestore';
-import { ArrowRight, Flame, Gamepad2, Link2, Sparkles, Trash2, Users } from 'lucide-react';
+import { ArrowRight, Flame, Gamepad2, HeartHandshake, Link2, Plus, Sparkles, Trash2, Users } from 'lucide-react';
 import { db, handleFirestoreError, OperationType, triggerHaptic } from '../lib/firebase';
 import { GAME_DEFINITIONS, GAME_QUESTIONS_BY_TYPE } from '../data/questions';
 import type { Couple, GameRoom, GameType, SubView, UserProfile } from '../types/falex';
@@ -50,7 +50,7 @@ export const GamesHub: React.FC<{
       const roomId = `room_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
       const roomCode = generateRoomCode();
 
-      await setDoc(doc(db, 'gameRooms', roomId), {
+      const roomPayload: Record<string, unknown> = {
         id: roomId,
         coupleId: couple.id,
         partnerIds: couple.partnerIds,
@@ -67,7 +67,17 @@ export const GamesHub: React.FC<{
         matchedCount: 0,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
-      });
+      };
+
+      if (gameType === 'truth_or_dare') {
+        roomPayload.todPhase = 'choosing';
+        roomPayload.todAskerId = profile.uid;
+        roomPayload.todResponderId = '';
+        roomPayload.todChoice = '';
+        roomPayload.todPrompt = '';
+      }
+
+      await setDoc(doc(db, 'gameRooms', roomId), roomPayload);
 
       triggerHaptic(14, profile.hapticsEnabled);
       onOpenSubView({ type: 'game_lobby', gameType, roomId });
@@ -209,43 +219,54 @@ export const GamesHub: React.FC<{
         </section>
       )}
 
-      {/* 6 Interactive Multiplayer Games */}
+      {/* Interactive Multiplayer Games */}
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {GAME_DEFINITIONS.map((game) => (
-          <div
-            key={game.type}
-            className="rounded-3xl bg-theme-card/95 border border-white/10 p-5 flex flex-col justify-between hover:border-theme-accent/45 transition-colors shadow-xl"
-          >
-            <div>
-              <div className="flex items-center justify-between gap-2">
-                <div
-                  className={`w-11 h-11 rounded-2xl bg-gradient-to-br ${game.accent} flex items-center justify-center shadow-lg`}
-                >
-                  <Gamepad2 className="w-5 h-5 text-white" />
-                </div>
-                <span className="text-xs text-theme-muted tabular-nums">
-                  {game.rounds} rounds
-                </span>
-              </div>
-              <h2 className="mt-4 font-display text-lg font-semibold text-theme-text">
-                {game.title}
-              </h2>
-              <p className="mt-1.5 text-xs text-theme-muted leading-relaxed">
-                {game.subtitle}
-              </p>
-            </div>
-
-            <button
-              type="button"
-              disabled={creatingType === game.type}
-              onClick={() => handleStartRoom(game.type)}
-              className="mt-5 w-full min-h-[46px] rounded-2xl bg-white/8 border border-white/10 text-sm font-semibold text-theme-text inline-flex items-center justify-center gap-2 hover:bg-gradient-to-r hover:from-theme-accent hover:to-theme-accent2 hover:text-white hover:border-transparent transition-all disabled:opacity-60"
+        {GAME_DEFINITIONS.map((game) => {
+          const isTod = game.type === 'truth_or_dare';
+          return (
+            <div
+              key={game.type}
+              className={`rounded-3xl bg-theme-card/95 border p-5 flex flex-col justify-between transition-colors shadow-xl ${
+                isTod
+                  ? 'border-theme-accent/40 sm:col-span-2 lg:col-span-3'
+                  : 'border-white/10 hover:border-theme-accent/45'
+              }`}
             >
-              <span>{creatingType === game.type ? 'Creating Room...' : 'Create Game Invite'}</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
-        ))}
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <div
+                    className={`w-11 h-11 rounded-2xl bg-gradient-to-br ${game.accent} flex items-center justify-center shadow-lg`}
+                  >
+                    {isTod ? <Plus className="w-6 h-6 text-white" /> : <Gamepad2 className="w-5 h-5 text-white" />}
+                  </div>
+                  <span className="text-xs text-theme-muted tabular-nums">
+                    {isTod ? `${game.rounds} turns · Live Custom + Camera` : `${game.rounds} rounds`}
+                  </span>
+                </div>
+                <h2 className="mt-4 font-display text-lg sm:text-xl font-semibold text-theme-text">
+                  {game.title}
+                </h2>
+                <p className="mt-1.5 text-xs sm:text-sm text-theme-muted leading-relaxed">
+                  {game.subtitle}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                disabled={creatingType === game.type}
+                onClick={() => handleStartRoom(game.type)}
+                className={`mt-5 w-full min-h-[46px] rounded-2xl text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all disabled:opacity-60 ${
+                  isTod
+                    ? 'bg-gradient-to-r from-theme-accent to-theme-accent2 text-white shadow-lg shadow-theme-accent/25 hover:opacity-95'
+                    : 'bg-white/8 border border-white/10 text-theme-text hover:bg-gradient-to-r hover:from-theme-accent hover:to-theme-accent2 hover:text-white hover:border-transparent'
+                }`}
+              >
+                <span>{creatingType === game.type ? 'Creating Room...' : 'Create Game Invite'}</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          );
+        })}
 
         {/* Game 7: Daily Couple Challenge Card */}
         <div className="rounded-3xl bg-gradient-to-br from-theme-elevated to-theme-card border border-theme-accent/30 p-5 flex flex-col justify-between sm:col-span-2 lg:col-span-3 shadow-xl">
@@ -271,6 +292,36 @@ export const GamesHub: React.FC<{
             >
               <Sparkles className="w-4 h-4" />
               <span>Open Today&apos;s Challenge</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Couple Compatibility Test Card */}
+        <div className="rounded-3xl bg-gradient-to-br from-theme-card via-theme-elevated to-theme-card border border-theme-accent2/40 p-5 flex flex-col justify-between sm:col-span-2 lg:col-span-3 shadow-xl">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-theme-accent2 to-theme-accent flex items-center justify-center shrink-0 shadow-lg">
+                <HeartHandshake className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <p className="text-xs font-medium text-theme-accent2">
+                  8 Categories · 80 Questions + Daily Question
+                </p>
+                <h2 className="font-display text-xl font-semibold text-theme-text">
+                  Compatibility Test
+                </h2>
+                <p className="mt-1 text-xs text-theme-muted">
+                  Answer independently across 8 relationship dimensions, reveal results together, and explore conversation prompts.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => onOpenSubView({ type: 'compatibility_test' })}
+              className="min-h-[46px] px-5 rounded-2xl bg-gradient-to-r from-theme-accent2 to-theme-accent text-sm font-semibold text-white inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 shadow-md"
+            >
+              <HeartHandshake className="w-4 h-4" />
+              <span>Open Compatibility Test</span>
             </button>
           </div>
         </div>

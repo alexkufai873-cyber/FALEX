@@ -147,6 +147,124 @@
   --app-font-display: "Cinzel", Georgia, serif;
   font-family: var(--app-font-sans);
 }
+.font-misans {
+  --app-font-sans: "MiSans", "Nunito", system-ui, sans-serif;
+  --app-font-display: "MiSans", "Nunito", system-ui, sans-serif;
+  font-family: var(--app-font-sans);
+}
+.font-honey_baby {
+  --app-font-sans: "Honey Baby", "Courgette", "Mali", cursive;
+  --app-font-display: "Honey Baby", "Courgette", "Mali", cursive;
+  font-family: var(--app-font-sans);
+}
+.font-modern_loves {
+  --app-font-sans: "Modern Loves", "Mali", "Itim", cursive;
+  --app-font-display: "Modern Loves", "Mali", "Itim", cursive;
+  font-family: var(--app-font-sans);
+}
+.font-pink_rose {
+  --app-font-sans: "Pink Rose", "Fredoka", "Chewy", cursive;
+  --app-font-display: "Pink Rose", "Fredoka", "Chewy", cursive;
+  font-family: var(--app-font-sans);
+}
+.font-jasmine {
+  --app-font-sans: "Jasmine", "Emilys Candy", Georgia, serif;
+  --app-font-display: "Jasmine", "Emilys Candy", Georgia, serif;
+  font-family: var(--app-font-sans);
+}
+.font-can_you_feel_it {
+  --app-font-sans: "Can You Feel It", "Quicksand", "Fredoka", sans-serif;
+  --app-font-display: "Can You Feel It", "Quicksand", "Fredoka", sans-serif;
+  font-family: var(--app-font-sans);
+}
+.font-bianca {
+  --app-font-sans: "Bianca", "Chewy", "Fredoka", cursive;
+  --app-font-display: "Bianca", "Chewy", "Fredoka", cursive;
+  font-family: var(--app-font-sans);
+}
+.font-xdtct110 {
+  --app-font-sans: "xdtct110", "Bitter", Georgia, serif;
+  --app-font-display: "xdtct110", "Bitter", Georgia, serif;
+  font-family: var(--app-font-sans);
+}
+.font-rabbit_cute {
+  --app-font-sans: "Rabbit cute", "Pangolin", "Mali", cursive;
+  --app-font-display: "Rabbit cute", "Pangolin", "Mali", cursive;
+  font-family: var(--app-font-sans);
+}
+.font-super_rainbow {
+  --app-font-sans: "Super Rainbow", "Chewy", "Fredoka", cursive;
+  --app-font-display: "Super Rainbow", "Chewy", "Fredoka", cursive;
+  font-family: var(--app-font-sans);
+}
+.font-rainbow_mt {
+  --app-font-sans: "Rainbow+MT", "Fredoka", "Nunito", sans-serif;
+  --app-font-display: "Rainbow+MT", "Fredoka", "Nunito", sans-serif;
+  font-family: var(--app-font-sans);
+}
+.font-rain_smile {
+  --app-font-sans: "Rain Smile", "Itim", "Mali", cursive;
+  --app-font-display: "Rain Smile", "Itim", "Mali", cursive;
+  font-family: var(--app-font-sans);
+}
+.font-rain_dancer {
+  --app-font-sans: "Rain Dancer", "Dekko", "Patrick Hand", cursive;
+  --app-font-display: "Rain Dancer", "Dekko", "Patrick Hand", cursive;
+  font-family: var(--app-font-sans);
+}
+.font-rosemary_bold {
+  --app-font-sans: "Rosemary Bold", "Comic Neue", "Patrick Hand", cursive;
+  --app-font-display: "Rosemary Bold", "Comic Neue", "Patrick Hand", cursive;
+  font-family: var(--app-font-sans);
+  font-weight: 700;
+}
+.font-rosemary {
+  --app-font-sans: "Rosemary", "Comic Neue", "Delius", cursive;
+  --app-font-display: "Rosemary", "Comic Neue", "Delius", cursive;
+  font-family: var(--app-font-sans);
+}
+.font-comic_rosemary {
+  --app-font-sans: "Comic B_Rosemary B", "Shantell Sans", "Comic Neue", cursive;
+  --app-font-display: "Comic B_Rosemary B", "Shantell Sans", "Comic Neue", cursive;
+  font-family: var(--app-font-sans);
+}
+.font-cool_jazzz {
+  --app-font-sans: "Cool Jazzz", "Gochi Hand", "Patrick Hand", cursive;
+  --app-font-display: "Cool Jazzz", "Gochi Hand", "Patrick Hand", cursive;
+  font-family: var(--app-font-sans);
+}
+.font-cool_jazz_bold {
+  --app-font-sans: "Cool Jazz Bold", "Kalam", "Shantell Sans", cursive;
+  --app-font-display: "Cool Jazz Bold", "Kalam", "Shantell Sans", cursive;
+  font-family: var(--app-font-sans);
+  font-weight: 700;
+}
+.font-madness {
+  --app-font-sans: "Madness", "Knewave", "Chewy", cursive;
+  --app-font-display: "Madness", "Knewave", "Chewy", cursive;
+  font-family: var(--app-font-sans);
+}
+.font-a_nice_day {
+  --app-font-sans: "A Nice Day", "Delius", "Itim", cursive;
+  --app-font-display: "A Nice Day", "Delius", "Itim", cursive;
+  font-family: var(--app-font-sans);
+}
+.font-always_with_you {
+  --app-font-sans: "Always With You", "Mali", "Quicksand", cursive;
+  --app-font-display: "Always With You", "Mali", "Quicksand", cursive;
+  font-family: var(--app-font-sans);
+}
+.font-beautiful_melody {
+  --app-font-sans: "Beautiful Melody", "Lobster Two", "Courgette", cursive;
+  --app-font-display: "Beautiful Melody", "Lobster Two", "Courgette", cursive;
+  font-family: var(--app-font-sans);
+  font-style: italic;
+}
+.font-fesal_mehr_rosmary {
+  --app-font-sans: "Fesal Mehr Rosmary", "Patrick Hand", "Comic Neue", cursive;
+  --app-font-display: "Fesal Mehr Rosmary", "Patrick Hand", "Comic Neue", cursive;
+  font-family: var(--app-font-sans);
+}
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;

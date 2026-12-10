@@ -5,6 +5,7 @@ import { onAuthStateChanged, type User } from 'firebase/auth';
 import {
   collection,
   doc,
+  getDocs,
   limit,
   onSnapshot,
   query,
@@ -49,6 +50,7 @@ import { CalendarScreen } from './components/CalendarScreen';
 import { LoveNotesScreen } from './components/LoveNotesScreen';
 import { OurJourneyScreen } from './components/OurJourneyScreen';
 import { NotificationsScreen } from './components/NotificationsScreen';
+import { CompatibilityTestScreen } from './components/CompatibilityTestScreen';
 import { ProfileSettingsScreen } from './components/ProfileSettingsScreen';
 import { BottomNav } from './components/BottomNav';
 import { FalxLogo } from './components/FalxLogo';
@@ -90,6 +92,7 @@ function FalexAppInner() {
   }, []);
 
   const [profileLoadFailed, setProfileLoadFailed] = useState(false);
+  const [coupleRetryTick, setCoupleRetryTick] = useState(0);
   const [, setAuthRevision] = useState(0);
 
   // Boot connection check
@@ -190,7 +193,36 @@ function FalexAppInner() {
 
   useEffect(() => {
     const THEME_CLASSES = ['theme-midnight', 'theme-rose', 'theme-violet', 'theme-emerald', 'theme-sunset'];
-    const FONT_CLASSES = ['font-playfair', 'font-inter', 'font-jakarta', 'font-lora', 'font-cinzel'];
+    const FONT_CLASSES = [
+      'font-playfair',
+      'font-inter',
+      'font-jakarta',
+      'font-lora',
+      'font-cinzel',
+      'font-misans',
+      'font-honey_baby',
+      'font-modern_loves',
+      'font-pink_rose',
+      'font-jasmine',
+      'font-can_you_feel_it',
+      'font-bianca',
+      'font-xdtct110',
+      'font-rabbit_cute',
+      'font-super_rainbow',
+      'font-rainbow_mt',
+      'font-rain_smile',
+      'font-rain_dancer',
+      'font-rosemary_bold',
+      'font-rosemary',
+      'font-comic_rosemary',
+      'font-cool_jazzz',
+      'font-cool_jazz_bold',
+      'font-madness',
+      'font-a_nice_day',
+      'font-always_with_you',
+      'font-beautiful_melody',
+      'font-fesal_mehr_rosmary',
+    ];
     const THEME_BG_HEX: Record<string, string> = {
       midnight: '#101022',
       rose: '#1A0B14',
@@ -239,21 +271,68 @@ function FalexAppInner() {
     return unsub;
   }, [authReady, uid, isUserVerified]);
 
-  // Couple listener
+  // Couple listener with automatic retry and orphaned-couple recovery
   const coupleId = profile?.coupleId || '';
   useEffect(() => {
-    if (!authReady || !uid || !isUserVerified || !coupleId) {
+    if (!authReady || !uid || !isUserVerified) {
       setCouple(null);
       return;
+    }
+
+    let cancelled = false;
+    let retryTimer: number | null = null;
+
+    if (!coupleId) {
+      // Recover existing connected or waiting couple if users/{uid}.coupleId is out of sync
+      getDocs(
+        query(
+          collection(db, 'couples'),
+          where('partnerIds', 'array-contains', uid),
+          limit(5)
+        )
+      )
+        .then((snap) => {
+          if (cancelled) return;
+          const docs = snap.docs.map((d) => d.data() as Couple);
+          const recovered =
+            docs.find((c) => c.status === 'connected') ||
+            docs.find((c) => c.status === 'waiting') ||
+            null;
+
+          if (recovered) {
+            setCouple(recovered);
+            setProfile((prev) => (prev ? { ...prev, coupleId: recovered.id } : prev));
+            updateDoc(doc(db, 'users', uid), {
+              coupleId: recovered.id,
+              updatedAt: serverTimestamp(),
+            }).catch(() => {});
+          } else {
+            setCouple(null);
+          }
+        })
+        .catch(() => {
+          if (!cancelled) {
+            retryTimer = window.setTimeout(() => {
+              setCoupleRetryTick((t) => t + 1);
+            }, 1500);
+          }
+        });
+
+      return () => {
+        cancelled = true;
+        if (retryTimer !== null) window.clearTimeout(retryTimer);
+      };
     }
 
     const unsub = onSnapshot(
       doc(db, 'couples', coupleId),
       (snap) => {
+        if (cancelled) return;
         if (snap.exists()) {
           setCouple(snap.data() as Couple);
         } else if (!snap.metadata.fromCache) {
           setCouple(null);
+          setProfile((prev) => (prev ? { ...prev, coupleId: '' } : prev));
           updateDoc(doc(db, 'users', uid), {
             coupleId: '',
             updatedAt: serverTimestamp(),
@@ -261,16 +340,29 @@ function FalexAppInner() {
         }
       },
       (err) => {
+        if (cancelled) return;
         const msg = err.message || '';
-        if (msg.includes('Missing or insufficient permissions')) {
-          setCouple(null);
+        if (
+          msg.includes('Missing or insufficient permissions') ||
+          msg.includes('permission-denied') ||
+          msg.includes('unavailable')
+        ) {
+          // Transient propagation/token race — keep current couple state and re-subscribe shortly
+          retryTimer = window.setTimeout(() => {
+            setCoupleRetryTick((t) => t + 1);
+          }, 1200);
         } else {
           handleFirestoreError(err, OperationType.GET, `couples/${coupleId}`);
         }
       }
     );
-    return unsub;
-  }, [authReady, uid, isUserVerified, coupleId]);
+
+    return () => {
+      cancelled = true;
+      if (retryTimer !== null) window.clearTimeout(retryTimer);
+      unsub();
+    };
+  }, [authReady, uid, isUserVerified, coupleId, coupleRetryTick]);
 
   // Shared Couple Real-time Listeners (only when connected)
   const isConnected = couple?.status === 'connected';
@@ -474,7 +566,19 @@ function FalexAppInner() {
           onDismiss={(id) => setToasts((p) => p.filter((t) => t.id !== id))}
         />
         <OfflineIndicator />
-        <CoupleConnectScreen profile={profile} couple={couple} onToast={pushToast} />
+        <CoupleConnectScreen
+          profile={profile}
+          couple={couple}
+          onCoupleReady={(readyCouple) => {
+            setCouple(readyCouple);
+            setProfile((prev) => (prev ? { ...prev, coupleId: readyCouple.id } : prev));
+          }}
+          onCoupleCleared={() => {
+            setCouple(null);
+            setProfile((prev) => (prev ? { ...prev, coupleId: '' } : prev));
+          }}
+          onToast={pushToast}
+        />
       </>
     );
   }
@@ -549,6 +653,19 @@ function FalexAppInner() {
           onBack={() => setSubView({ type: 'none' })}
           onNavigateTab={(tab) => setActiveTab(tab)}
           onOpenSubView={(view) => setSubView(view)}
+        />
+      );
+    }
+
+    if (subView.type === 'compatibility_test') {
+      return (
+        <CompatibilityTestScreen
+          profile={profile}
+          couple={couple}
+          initialTestId={subView.initialTestId}
+          initialTab={subView.initialTab}
+          onBack={() => setSubView({ type: 'none' })}
+          onToast={pushToast}
         />
       );
     }

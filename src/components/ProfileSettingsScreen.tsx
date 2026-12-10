@@ -1,7 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { deleteUser, sendPasswordResetEmail, signOut, updateProfile } from 'firebase/auth';
 import { deleteDoc, doc, serverTimestamp, updateDoc, writeBatch } from 'firebase/firestore';
-import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import {
   Camera,
   KeyRound,
@@ -12,9 +11,10 @@ import {
   UserX,
   Bell,
   Save,
+  Search,
   Type,
 } from 'lucide-react';
-import { auth, db, handleFirestoreError, OperationType, resizeImageToBlob, storage, triggerHaptic } from '../lib/firebase';
+import { auth, db, fileToCompressedDataUrl, handleFirestoreError, OperationType, triggerHaptic } from '../lib/firebase';
 import type { Couple, FontFamily, ThemeName, UserProfile } from '../types/falex';
 import { PWAInstallButton } from './PWAInstallBanner';
 import { ConfirmModal } from './Toast';
@@ -28,6 +28,29 @@ const THEMES: { id: ThemeName; label: string; swatch: string }[] = [
 ];
 
 const FONTS: { id: FontFamily; label: string; previewClass: string }[] = [
+  { id: 'misans', label: 'MiSans', previewClass: 'font-misans' },
+  { id: 'honey_baby', label: 'Honey Baby', previewClass: 'font-honey_baby' },
+  { id: 'modern_loves', label: 'Modern Loves', previewClass: 'font-modern_loves' },
+  { id: 'pink_rose', label: 'Pink Rose', previewClass: 'font-pink_rose' },
+  { id: 'jasmine', label: 'Jasmine', previewClass: 'font-jasmine' },
+  { id: 'can_you_feel_it', label: 'Can You Feel It', previewClass: 'font-can_you_feel_it' },
+  { id: 'bianca', label: 'Bianca', previewClass: 'font-bianca' },
+  { id: 'xdtct110', label: 'xdtct110', previewClass: 'font-xdtct110' },
+  { id: 'rabbit_cute', label: 'Rabbit cute', previewClass: 'font-rabbit_cute' },
+  { id: 'super_rainbow', label: 'Super Rainbow', previewClass: 'font-super_rainbow' },
+  { id: 'rainbow_mt', label: 'Rainbow+MT', previewClass: 'font-rainbow_mt' },
+  { id: 'rain_smile', label: 'Rain Smile', previewClass: 'font-rain_smile' },
+  { id: 'rain_dancer', label: 'Rain Dancer', previewClass: 'font-rain_dancer' },
+  { id: 'rosemary_bold', label: 'Rosemary Bold', previewClass: 'font-rosemary_bold' },
+  { id: 'rosemary', label: 'Rosemary', previewClass: 'font-rosemary' },
+  { id: 'comic_rosemary', label: 'Comic B_Rosemary B', previewClass: 'font-comic_rosemary' },
+  { id: 'cool_jazzz', label: 'Cool Jazzz', previewClass: 'font-cool_jazzz' },
+  { id: 'cool_jazz_bold', label: 'Cool Jazz Bold', previewClass: 'font-cool_jazz_bold' },
+  { id: 'madness', label: 'Madness', previewClass: 'font-madness' },
+  { id: 'a_nice_day', label: 'A Nice Day', previewClass: 'font-a_nice_day' },
+  { id: 'always_with_you', label: 'Always With You', previewClass: 'font-always_with_you' },
+  { id: 'beautiful_melody', label: 'Beautiful Melody', previewClass: 'font-beautiful_melody' },
+  { id: 'fesal_mehr_rosmary', label: 'Fesal Mehr Rosmary', previewClass: 'font-fesal_mehr_rosmary' },
   { id: 'playfair', label: 'Playfair Display (Editorial)', previewClass: 'font-playfair' },
   { id: 'inter', label: 'Inter (Modern Sans)', previewClass: 'font-inter' },
   { id: 'jakarta', label: 'Plus Jakarta Sans', previewClass: 'font-jakarta' },
@@ -48,6 +71,7 @@ export const ProfileSettingsScreen: React.FC<{
   const [confirmDisconnect, setConfirmDisconnect] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [dangerLoading, setDangerLoading] = useState(false);
+  const [fontSearch, setFontSearch] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
 
   const isP1 = couple.partner1Id === profile.uid;
@@ -55,17 +79,16 @@ export const ProfileSettingsScreen: React.FC<{
 
   const handlePhotoSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
     setUploadingPhoto(true);
     try {
-      const blob = await resizeImageToBlob(file, 360, 0.85);
-      const storageRef = ref(storage, `users/${profile.uid}/avatar.jpg`);
-      await uploadBytes(storageRef, blob, { contentType: 'image/jpeg' });
-      const url = await getDownloadURL(storageRef);
-      setPhotoURL(url);
-      await saveProfileUpdates(displayName, url);
-    } catch {
-      onToast('error', 'Failed to upload profile picture. Try another image.');
+      const dataUrl = await fileToCompressedDataUrl(file, 280, 0.8, 220000);
+      setPhotoURL(dataUrl);
+      await saveProfileUpdates(displayName, dataUrl);
+    } catch (err) {
+      console.error('Failed to process profile photo:', err);
+      onToast('error', 'Failed to upload profile picture. Try another photo.');
     } finally {
       setUploadingPhoto(false);
     }
@@ -73,7 +96,7 @@ export const ProfileSettingsScreen: React.FC<{
 
   const saveProfileUpdates = async (nextName: string, nextPhoto: string) => {
     const cleanedName = nextName.trim().slice(0, 80);
-    const cleanedPhoto = nextPhoto.trim().slice(0, 1000);
+    const cleanedPhoto = nextPhoto.trim().slice(0, 250000);
     if (!cleanedName) {
       onToast('error', 'Display name cannot be empty.');
       return;
@@ -97,15 +120,20 @@ export const ProfileSettingsScreen: React.FC<{
 
       await batch.commit();
       if (auth.currentUser) {
-        await updateProfile(auth.currentUser, {
-          displayName: cleanedName,
-          photoURL: cleanedPhoto,
-        });
+        try {
+          await updateProfile(auth.currentUser, {
+            displayName: cleanedName,
+            ...(cleanedPhoto.length <= 1800 ? { photoURL: cleanedPhoto } : {}),
+          });
+        } catch {
+          // Firebase Auth photoURL has a short URL limit; Firestore already holds the full avatar
+        }
       }
       triggerHaptic(12, profile.hapticsEnabled);
       onToast('success', 'Profile updated.');
     } catch (error) {
-      handleFirestoreError(error, OperationType.UPDATE, `users/${profile.uid}`);
+      console.error('Error saving profile:', error);
+      onToast('error', 'Unable to save profile picture. Please try a smaller photo.');
     } finally {
       setSavingProfile(false);
     }
@@ -145,14 +173,14 @@ export const ProfileSettingsScreen: React.FC<{
     }
   };
 
-  const handleFontChange = async (fontFamily: FontFamily) => {
+  const handleFontChange = async (fontFamily: FontFamily, label?: string) => {
     try {
       await updateDoc(doc(db, 'users', profile.uid), {
         fontFamily,
         updatedAt: serverTimestamp(),
       });
       triggerHaptic(10, profile.hapticsEnabled);
-      onToast('success', `Font switched successfully`);
+      onToast('success', label ? `Font switched to ${label}` : 'Font switched successfully');
     } catch (error) {
       handleFirestoreError(error, OperationType.UPDATE, `users/${profile.uid}`);
     }
@@ -319,26 +347,41 @@ export const ProfileSettingsScreen: React.FC<{
 
       {/* Font Typography Settings */}
       <div className="rounded-3xl bg-theme-card border border-white/10 p-5 sm:p-6 space-y-3 shadow-xl">
-        <div className="flex items-center gap-2 text-sm font-semibold text-theme-text">
-          <Type className="w-4 h-4 text-theme-accent" />
-          <span>App Typography &amp; Fonts</span>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-sm font-semibold text-theme-text">
+            <Type className="w-4 h-4 text-theme-accent" />
+            <span>App Typography &amp; Fonts</span>
+          </div>
+          <span className="text-xs text-theme-muted tabular-nums">{FONTS.length} styles</span>
         </div>
-        <p className="text-xs text-theme-muted">Select a font style to personalize your reading experience.</p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-          {FONTS.map((f) => (
+        <p className="text-xs text-theme-muted">Select a font style to personalize the entire app.</p>
+        <div className="relative">
+          <Search className="w-4 h-4 text-theme-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={fontSearch}
+            onChange={(e) => setFontSearch(e.target.value)}
+            placeholder="Search fonts (e.g. Rosemary, MiSans, Honey Baby)..."
+            className="w-full min-h-[42px] pl-10 pr-4 rounded-2xl bg-theme-bg border border-white/10 text-xs text-theme-text placeholder:text-theme-muted/55 focus:outline-none focus:border-theme-accent"
+          />
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 max-h-80 overflow-y-auto pr-1">
+          {FONTS.filter((f) =>
+            f.label.toLowerCase().includes(fontSearch.trim().toLowerCase())
+          ).map((f) => (
             <button
               key={f.id}
               type="button"
-              onClick={() => handleFontChange(f.id)}
-              className={`min-h-[52px] px-4 rounded-2xl border flex items-center justify-between text-xs font-medium transition-all ${
+              onClick={() => handleFontChange(f.id, f.label)}
+              className={`min-h-[54px] px-4 py-2 rounded-2xl border flex items-center justify-between text-left transition-all ${
                 (profile.fontFamily || 'playfair') === f.id
                   ? 'border-theme-accent bg-theme-elevated text-theme-text shadow-md ring-1 ring-theme-accent/50'
-                  : 'border-white/10 bg-theme-bg/70 text-theme-muted hover:border-white/20'
+                  : 'border-white/10 bg-theme-bg/70 text-theme-muted hover:border-white/20 hover:text-theme-text'
               }`}
             >
-              <span className={`text-sm ${f.previewClass}`}>{f.label}</span>
+              <span className={`text-base truncate ${f.previewClass}`}>{f.label}</span>
               {(profile.fontFamily || 'playfair') === f.id && (
-                <span className="w-2 h-2 rounded-full bg-theme-accent" />
+                <span className="w-2 h-2 rounded-full bg-theme-accent shrink-0 ml-2" />
               )}
             </button>
           ))}

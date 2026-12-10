@@ -1,7 +1,7 @@
 import React from 'react';
 
 export const DashboardCardArt: React.FC<{
-  kind: 'games' | 'chat' | 'dates' | 'questions' | 'challenge' | 'journey';
+  kind: 'games' | 'chat' | 'dates' | 'questions' | 'challenge' | 'journey' | 'compatibility';
 }> = ({ kind }) => {
   switch (kind) {
     case 'games':
@@ -49,6 +49,14 @@ export const DashboardCardArt: React.FC<{
           <circle cx="18" cy="38" r="8" style={{ fill: 'var(--accent-primary)', stroke: 'var(--accent-primary)' }} fillOpacity="0.2" strokeWidth="2.5" />
           <circle cx="46" cy="24" r="8" style={{ fill: 'var(--accent-secondary)', stroke: 'var(--accent-secondary)' }} fillOpacity="0.2" strokeWidth="2.5" />
           <path d="M25 34c5-4 9-5 14-7" style={{ stroke: 'var(--text-primary)' }} strokeOpacity="0.85" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="4 4" />
+        </svg>
+      );
+    case 'compatibility':
+      return (
+        <svg viewBox="0 0 64 64" fill="none" className="w-11 h-11" aria-hidden="true">
+          <circle cx="32" cy="32" r="22" style={{ stroke: 'var(--accent-secondary)' }} strokeOpacity="0.4" strokeWidth="2.2" strokeDasharray="4 4" />
+          <path d="M26 42s-10-6.8-10-13.6c0-3.6 2.8-6.4 6.2-6.4 2.1 0 3.9 1.1 4.8 2.6.9-1.5 2.7-2.6 4.8-2.6 3.4 0 6.2 2.8 6.2 6.4C38 35.2 26 42 26 42z" style={{ fill: 'var(--accent-secondary)', stroke: 'var(--accent-secondary)' }} fillOpacity="0.35" strokeWidth="2" />
+          <path d="M38 44s-10-6.8-10-13.6c0-3.6 2.8-6.4 6.2-6.4 2.1 0 3.9 1.1 4.8 2.6.9-1.5 2.7-2.6 4.8-2.6 3.4 0 6.2 2.8 6.2 6.4C50 37.2 38 44 38 44z" style={{ fill: 'var(--accent-primary)', stroke: 'var(--text-primary)' }} fillOpacity="0.85" strokeOpacity="0.8" strokeWidth="1.8" />
         </svg>
       );
   }

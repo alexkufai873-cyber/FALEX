@@ -9,9 +9,8 @@ import {
   type User,
 } from 'firebase/auth';
 import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
-import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import { Camera, Mail, Lock, User as UserIcon, RefreshCw, LogOut, ArrowRight } from 'lucide-react';
-import { auth, db, resizeImageToBlob, storage } from '../lib/firebase';
+import { auth, db, fileToCompressedDataUrl } from '../lib/firebase';
 import { FalxLogo } from './FalxLogo';
 import { PWAInstallButton } from './PWAInstallBanner';
 
@@ -55,7 +54,7 @@ export async function ensureUserProfileDoc(
     }
 
     const displayName = (draftName || user.displayName || user.email?.split('@')[0] || 'Partner').slice(0, 80);
-    const photoURL = (draftPhoto || user.photoURL || AVATAR_PRESETS[0]).slice(0, 1000);
+    const photoURL = (draftPhoto || user.photoURL || AVATAR_PRESETS[0]).slice(0, 250000);
     await setDoc(userRef, {
       uid: user.uid,
       displayName,
@@ -151,12 +150,8 @@ export const AuthScreen: React.FC<{
         let photoURL = selectedPreset || AVATAR_PRESETS[0];
         if (avatarFile) {
           try {
-            const blob = await resizeImageToBlob(avatarFile, 320, 0.85);
-            const avatarRef = ref(storage, `users/${cred.user.uid}/avatar.jpg`);
-            await uploadBytes(avatarRef, blob, { contentType: 'image/jpeg' });
-            photoURL = await getDownloadURL(avatarRef);
+            photoURL = await fileToCompressedDataUrl(avatarFile, 280, 0.8, 220000);
           } catch {
-            // Storage may require rules configuration; fall back gracefully to preset avatar
             onToast('info', 'Profile created with preset avatar.');
           }
         }
@@ -168,10 +163,14 @@ export const AuthScreen: React.FC<{
         } catch {
           // Ignore storage errors
         }
-        await updateProfile(cred.user, {
-          displayName: chosenName,
-          photoURL,
-        });
+        try {
+          await updateProfile(cred.user, {
+            displayName: chosenName,
+            ...(photoURL.length <= 1800 ? { photoURL } : {}),
+          });
+        } catch {
+          // Non-blocking Auth profile sync
+        }
         try {
           await sendEmailVerification(cred.user);
           onToast('success', 'Verification link sent! Check your inbox or spam folder.');

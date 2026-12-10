@@ -39,21 +39,21 @@ export class ErrorBoundary extends React.Component<
       }
 
       return (
-        <div className="min-h-dvh bg-[#101022] text-[#FFF7FA] flex items-center justify-center p-6">
-          <div className="w-full max-w-md rounded-3xl bg-[#211638]/85 border border-white/10 p-6 text-center shadow-2xl">
+        <div className="min-h-dvh bg-theme-bg text-theme-text flex items-center justify-center p-6">
+          <div className="w-full max-w-md rounded-3xl bg-theme-elevated/85 border border-white/10 p-6 text-center shadow-2xl">
             <div className="flex justify-center mb-4">
               <FalxLogo size="lg" showWordmark={false} />
             </div>
-            <h1 className="font-display text-xl font-semibold text-[#FFF7FA]">
+            <h1 className="font-display text-xl font-semibold text-theme-text">
               Something went wrong
             </h1>
-            <p className="mt-2 text-sm text-[#AAA6B7] leading-relaxed break-words">
+            <p className="mt-2 text-sm text-theme-muted leading-relaxed break-words">
               {friendly}
             </p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="mt-6 w-full min-h-[48px] rounded-2xl bg-gradient-to-r from-[#FF477E] to-[#8D4DE8] text-sm font-semibold text-[#FFF7FA] hover:opacity-95 transition-opacity"
+              className="mt-6 w-full min-h-[48px] rounded-2xl bg-gradient-to-r from-theme-accent to-theme-accent2 text-sm font-semibold text-white hover:opacity-95 transition-opacity"
             >
               Reload FALEX
             </button>

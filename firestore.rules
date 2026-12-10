@@ -369,7 +369,8 @@ service cloud.firestore {
         ])
         && data.keys().hasOnly([
           'id', 'coupleId', 'partnerIds', 'senderId', 'senderName', 'senderPhoto',
-          'text', 'mediaUrl', 'mediaType', 'audioDuration', 'status', 'isFavorite', 'createdAt', 'updatedAt'
+          'text', 'mediaUrl', 'mediaType', 'audioDuration', 'status', 'isFavorite',
+          'isEdited', 'editedAt', 'createdAt', 'updatedAt'
         ])
         && isValidId(data.id)
         && isValidId(data.coupleId)
@@ -382,6 +383,8 @@ service cloud.firestore {
         && (!('mediaType' in data) || data.mediaType in ['text', 'image', 'audio', 'video', 'call'])
         && (!('status' in data) || data.status in ['sent', 'delivered', 'read'])
         && (!('audioDuration' in data) || (data.audioDuration is number && data.audioDuration >= 0 && data.audioDuration <= 7200))
+        && (!('isEdited' in data) || data.isEdited is bool)
+        && (!('editedAt' in data) || data.editedAt is timestamp)
         && data.isFavorite is bool
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
@@ -887,16 +890,35 @@ service cloud.firestore {
         && incoming().updatedAt == request.time
         && isCoupleMember(existing().coupleId)
         && request.auth.uid in existing().partnerIds
-        && incoming().diff(existing()).affectedKeys().hasOnly(['isFavorite', 'status', 'updatedAt']);
+        && (
+          // Action 1: Partner or sender updates heart reaction or read receipt
+          incoming().diff(existing()).affectedKeys().hasOnly(['isFavorite', 'status', 'updatedAt'])
+          // Action 2: Original sender edits message text (excluding voice notes and call logs)
+          || (
+            request.auth.uid == existing().senderId
+            && (!('mediaType' in existing()) || (existing().mediaType != 'audio' && existing().mediaType != 'call'))
+            && incoming().diff(existing()).affectedKeys().hasOnly(['text', 'isEdited', 'editedAt', 'updatedAt'])
+            && incoming().isEdited == true
+            && incoming().editedAt == request.time
+            && (
+              (('mediaType' in existing()) && existing().mediaType == 'image')
+              || incoming().text.size() >= 1
+            )
+          )
+        );
       allow delete: if isValidId(messageId)
         && isCoupleMember(existing().coupleId)
-        && request.auth.uid in existing().partnerIds;
+        && request.auth.uid in existing().partnerIds
+        && existing().senderId == request.auth.uid;
     }
 
-    // CALLS (Audio & Video Calling WebRTC signaling)
+    // CALLS (Audio Calling WebRTC signaling)
     match /calls/{callId} {
       allow get: if resource == null || (isCoupleMember(existing().coupleId) && request.auth.uid in existing().partnerIds);
-      allow list: if isVerified() && getUserCoupleId() != '';
+      allow list: if isVerified()
+        && getUserCoupleId() != ''
+        && existing().coupleId == getUserCoupleId()
+        && request.auth.uid in existing().partnerIds;
       allow create: if isValidId(callId)
         && isValidCall(incoming())
         && incoming().id == callId
@@ -906,6 +928,7 @@ service cloud.firestore {
         && isCoupleMember(incoming().coupleId)
         && request.auth.uid in incoming().partnerIds;
       allow update: if isValidId(callId)
+        && isValidCall(incoming())
         && isCoupleMember(existing().coupleId)
         && request.auth.uid in existing().partnerIds
         && incoming().id == existing().id

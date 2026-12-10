@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
+import { StatusBar } from '@capacitor/status-bar';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import {
   collection,
@@ -115,6 +117,55 @@ function FalexAppInner() {
 
   const uid = user?.uid;
 
+  // Sync Theme and Font globally across <html>, localStorage, meta theme-color, and Capacitor StatusBar
+  const activeThemeName = profile?.themeName || (() => {
+    try {
+      return (localStorage.getItem('falex_theme') as UserProfile['themeName']) || 'midnight';
+    } catch {
+      return 'midnight';
+    }
+  })();
+
+  const activeFontFamily = profile?.fontFamily || (() => {
+    try {
+      return (localStorage.getItem('falex_font') as UserProfile['fontFamily']) || 'playfair';
+    } catch {
+      return 'playfair';
+    }
+  })();
+
+  useEffect(() => {
+    const THEME_CLASSES = ['theme-midnight', 'theme-rose', 'theme-violet', 'theme-emerald', 'theme-sunset'];
+    const FONT_CLASSES = ['font-playfair', 'font-inter', 'font-jakarta', 'font-lora', 'font-cinzel'];
+    const THEME_BG_HEX: Record<string, string> = {
+      midnight: '#101022',
+      rose: '#1A0B14',
+      violet: '#120D22',
+      emerald: '#091713',
+      sunset: '#1A100B',
+    };
+
+    const html = document.documentElement;
+    html.classList.remove(...THEME_CLASSES, ...FONT_CLASSES);
+    html.classList.add(`theme-${activeThemeName}`, `font-${activeFontFamily}`);
+
+    try {
+      localStorage.setItem('falex_theme', activeThemeName);
+      localStorage.setItem('falex_font', activeFontFamily);
+    } catch {
+      // Ignore storage errors
+    }
+
+    const bgHex = THEME_BG_HEX[activeThemeName] || '#101022';
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', bgHex);
+    }
+    if (Capacitor.isNativePlatform()) {
+      StatusBar.setBackgroundColor({ color: bgHex }).catch(() => {});
+    }
+  }, [activeThemeName, activeFontFamily]);
+
   // User Profile listener
   useEffect(() => {
     if (!authReady || !uid) return;
@@ -224,21 +275,30 @@ function FalexAppInner() {
       () => setTodayChallenge(null)
     );
 
-    const callDocId = `call_${coupleId}`;
+    const qCalls = query(
+      collection(db, 'calls'),
+      where('coupleId', '==', coupleId),
+      where('partnerIds', 'array-contains', uid),
+      where('status', '==', 'ringing'),
+      limit(10)
+    );
     const unsubCalls = onSnapshot(
-      doc(db, 'calls', callDocId),
+      qCalls,
       (snap) => {
-        if (snap.exists()) {
-          const data = snap.data() as CoupleCall;
-          if (data.status === 'ringing' && data.receiverId === uid) {
-            setIncomingCall(data);
-          } else if (data.status === 'ended' || data.status === 'declined') {
-            setIncomingCall(null);
-            setCurrentActiveCall(null);
-          }
+        const now = Date.now();
+        const ringingForMe = snap.docs
+          .map((d) => d.data() as CoupleCall)
+          .filter((d) => {
+            if (d.receiverId !== uid) return false;
+            const createdMs = d.createdAt?.toMillis?.() ?? now;
+            return now - createdMs < 120000;
+          })
+          .sort((a, b) => (b.createdAt?.toMillis?.() ?? 0) - (a.createdAt?.toMillis?.() ?? 0));
+
+        if (ringingForMe.length > 0) {
+          setIncomingCall(ringingForMe[0]);
         } else {
           setIncomingCall(null);
-          setCurrentActiveCall(null);
         }
       },
       () => {}
@@ -255,15 +315,15 @@ function FalexAppInner() {
 
   if (!isFirebaseConfigured) {
     return (
-      <div className="min-h-dvh bg-[#101022] text-[#FFF7FA] flex items-center justify-center p-6">
-        <div className="max-w-md w-full rounded-3xl bg-[#1A1530] border border-white/10 p-6 sm:p-8 text-center space-y-4">
+      <div className="min-h-dvh bg-theme-bg text-theme-text flex items-center justify-center p-6">
+        <div className="max-w-md w-full rounded-3xl bg-theme-card border border-white/10 p-6 sm:p-8 text-center space-y-4">
           <div className="flex justify-center">
             <FalxLogo size="lg" />
           </div>
           <h1 className="font-display text-2xl font-semibold">Firebase Setup Required</h1>
-          <p className="text-sm text-[#AAA6B7] leading-relaxed">
+          <p className="text-sm text-theme-muted leading-relaxed">
             FALEX requires Firebase Authentication and Cloud Firestore credentials in{' '}
-            <code className="font-mono text-[#FF477E]">firebase-applet-config.json</code> to enable real-time couple spaces.
+            <code className="font-mono text-theme-accent">firebase-applet-config.json</code> to enable real-time couple spaces.
           </p>
         </div>
       </div>
@@ -294,7 +354,7 @@ function FalexAppInner() {
   // 3. Wait for Auth initialization
   if (!authReady) {
     return (
-      <div className="min-h-dvh bg-[#101022] flex items-center justify-center">
+      <div className="min-h-dvh bg-theme-bg flex items-center justify-center">
         <FalxLogo size="lg" animated />
       </div>
     );
@@ -321,7 +381,7 @@ function FalexAppInner() {
   // 5. Loading User Profile
   if (!profile) {
     return (
-      <div className="min-h-dvh bg-[#101022] flex items-center justify-center">
+      <div className="min-h-dvh bg-theme-bg flex items-center justify-center">
         <FalxLogo size="lg" animated />
       </div>
     );
@@ -451,11 +511,8 @@ function FalexAppInner() {
     }
   };
 
-  const themeName = profile?.themeName || 'midnight';
-  const fontFamily = profile?.fontFamily || 'playfair';
-
   return (
-    <div className={`min-h-dvh theme-${themeName} font-${fontFamily} bg-gradient-to-b from-[#101022] via-[#141129] to-[#1C1432] text-[#FFF7FA] pb-24`}>
+    <div className={`min-h-dvh theme-${activeThemeName} font-${activeFontFamily} bg-gradient-to-b from-theme-bg via-theme-bg-mid to-theme-bg-end text-theme-text pb-24 transition-colors duration-300`}>
       <ToastContainer
         toasts={toasts}
         onDismiss={(id) => setToasts((p) => p.filter((t) => t.id !== id))}
@@ -469,6 +526,7 @@ function FalexAppInner() {
       {/* Incoming Call Dialog (Pops up anywhere across the app) */}
       {incomingCall && (
         <IncomingCallModal
+          key={incomingCall.id}
           call={incomingCall}
           profile={profile}
           onAccept={() => {
@@ -483,6 +541,7 @@ function FalexAppInner() {
       {/* Active Audio Call Interface */}
       {currentActiveCall && (
         <CallModal
+          key={currentActiveCall.id}
           call={currentActiveCall}
           profile={profile}
           couple={couple}

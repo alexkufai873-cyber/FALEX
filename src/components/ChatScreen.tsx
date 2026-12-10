@@ -5,7 +5,6 @@ import {
   onSnapshot,
   query,
   where,
-  addDoc,
   updateDoc,
   serverTimestamp,
   deleteDoc,
@@ -14,18 +13,16 @@ import {
 import {
   Check,
   CheckCheck,
+  Copy,
   Heart,
-  Image as ImageIcon,
   Mic,
-  MicOff,
   MoreVertical,
   Paperclip,
   Pause,
+  Pencil,
   Phone,
   Play,
-  RotateCcw,
   Send,
-  Smile,
   Sparkles,
   Trash2,
   X,
@@ -52,6 +49,7 @@ export const ChatScreen: React.FC<{
 
   // Active call state
   const [activeCall, setActiveCall] = useState<CoupleCall | null>(null);
+  const [startingCall, setStartingCall] = useState(false);
 
   // Media attachment state
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
@@ -71,6 +69,13 @@ export const ChatScreen: React.FC<{
   const [audioProgress, setAudioProgress] = useState<{ [id: string]: number }>({});
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // Long-press action menu & editing state
+  const [menuMessage, setMenuMessage] = useState<ChatMessage | null>(null);
+  const [editingMessage, setEditingMessage] = useState<ChatMessage | null>(null);
+  const longPressTimerRef = useRef<number | null>(null);
+  const pressOriginRef = useRef<{ x: number; y: number } | null>(null);
 
   const isP1 = couple.partner1Id === profile.uid;
   const partnerId = isP1 ? couple.partner2Id : couple.partner1Id;
@@ -110,6 +115,14 @@ export const ChatScreen: React.FC<{
     );
     return unsub;
   }, [couple.id, profile.uid]);
+
+  useEffect(() => {
+    return () => {
+      if (longPressTimerRef.current !== null) {
+        window.clearTimeout(longPressTimerRef.current);
+      }
+    };
+  }, []);
 
   // Audio Playback Handler
   const handleTogglePlayAudio = (msgId: string, audioUrl: string) => {
@@ -258,10 +271,43 @@ export const ChatScreen: React.FC<{
     setRecordingSeconds(0);
   };
 
-  // Send Message (Text and/or Image)
+  // Send Message (Text and/or Image) or Save Edited Message
   const handleSendMessage = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     const text = inputText.trim();
+
+    if (editingMessage) {
+      if (!text && editingMessage.mediaType !== 'image') {
+        onToast('info', 'Message cannot be empty. Tap Unsend to remove it.');
+        return;
+      }
+      if (text === editingMessage.text) {
+        setEditingMessage(null);
+        setInputText('');
+        return;
+      }
+      setSending(true);
+      const target = editingMessage;
+      try {
+        await updateDoc(doc(db, 'messages', target.id), {
+          text,
+          isEdited: true,
+          editedAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        setEditingMessage(null);
+        setInputText('');
+        triggerHaptic(10, profile.hapticsEnabled);
+        onToast('success', 'Message updated');
+      } catch (error) {
+        handleFirestoreError(error, OperationType.UPDATE, `messages/${target.id}`);
+        onToast('error', 'Failed to edit message.');
+      } finally {
+        setSending(false);
+      }
+      return;
+    }
+
     if (!text && !selectedImage) return;
 
     setSending(true);
@@ -299,17 +345,24 @@ export const ChatScreen: React.FC<{
 
   // Start Audio Call
   const handleStartCall = async (callType: CallType = 'audio') => {
+    if (startingCall || activeCall) return;
+    if (!partnerId || couple.partnerIds.length !== 2) {
+      onToast('error', 'Connect with your partner before making a call.');
+      return;
+    }
+
+    setStartingCall(true);
     triggerHaptic(16, profile.hapticsEnabled);
-    const callId = `call_${couple.id}`;
+    const callId = `call_${couple.id}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
     const newCall: CoupleCall = {
       id: callId,
       coupleId: couple.id,
       partnerIds: couple.partnerIds,
       callerId: profile.uid,
-      callerName: profile.displayName,
-      callerPhoto: profile.photoURL,
+      callerName: (profile.displayName || 'Me').slice(0, 80),
+      callerPhoto: (profile.photoURL || '').slice(0, 1000),
       receiverId: partnerId,
-      receiverName: partnerName,
+      receiverName: (partnerName || 'Partner').slice(0, 80),
       callType,
       status: 'ringing',
     };
@@ -321,8 +374,11 @@ export const ChatScreen: React.FC<{
         updatedAt: serverTimestamp(),
       });
       setActiveCall(newCall);
-    } catch {
+    } catch (error) {
+      handleFirestoreError(error, OperationType.CREATE, `calls/${callId}`);
       onToast('error', `Unable to initiate ${callType} call.`);
+    } finally {
+      setStartingCall(false);
     }
   };
 
@@ -339,23 +395,100 @@ export const ChatScreen: React.FC<{
     }
   };
 
+  // Long-press handlers
+  const clearLongPress = () => {
+    if (longPressTimerRef.current !== null) {
+      window.clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+    pressOriginRef.current = null;
+  };
+
+  const openMessageMenu = (msg: ChatMessage) => {
+    triggerHaptic(16, profile.hapticsEnabled);
+    setMenuMessage(msg);
+  };
+
+  const handlePointerDown = (e: React.PointerEvent, msg: ChatMessage) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    clearLongPress();
+    pressOriginRef.current = { x: e.clientX, y: e.clientY };
+    longPressTimerRef.current = window.setTimeout(() => {
+      openMessageMenu(msg);
+      pressOriginRef.current = null;
+    }, 450);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent) => {
+    if (!pressOriginRef.current) return;
+    const dx = Math.abs(e.clientX - pressOriginRef.current.x);
+    const dy = Math.abs(e.clientY - pressOriginRef.current.y);
+    if (dx > 10 || dy > 10) {
+      clearLongPress();
+    }
+  };
+
+  const handleStartEdit = (msg: ChatMessage) => {
+    setMenuMessage(null);
+    setSelectedImage(null);
+    setEditingMessage(msg);
+    setInputText(msg.text || '');
+    window.setTimeout(() => {
+      inputRef.current?.focus();
+    }, 60);
+  };
+
+  const handleCancelEdit = () => {
+    setEditingMessage(null);
+    setInputText('');
+  };
+
+  const handleUnsendMessage = async (msg: ChatMessage) => {
+    if (msg.senderId !== profile.uid) return;
+    setMenuMessage(null);
+    if (editingMessage?.id === msg.id) {
+      setEditingMessage(null);
+      setInputText('');
+    }
+    try {
+      await deleteDoc(doc(db, 'messages', msg.id));
+      triggerHaptic(14, profile.hapticsEnabled);
+      onToast('info', 'Message unsent');
+    } catch (error) {
+      handleFirestoreError(error, OperationType.DELETE, `messages/${msg.id}`);
+      onToast('error', 'Could not unsend message.');
+    }
+  };
+
+  const handleCopyMessage = async (msg: ChatMessage) => {
+    setMenuMessage(null);
+    if (!msg.text) return;
+    try {
+      await navigator.clipboard.writeText(msg.text);
+      triggerHaptic(8, profile.hapticsEnabled);
+      onToast('success', 'Copied to clipboard');
+    } catch {
+      onToast('error', 'Unable to copy text.');
+    }
+  };
+
   return (
-    <div className="flex flex-col h-[calc(100dvh-7.5rem)] max-w-3xl mx-auto rounded-3xl bg-[#161228] border border-white/10 overflow-hidden shadow-2xl relative">
+    <div className="flex flex-col h-[calc(100dvh-7.5rem)] max-w-3xl mx-auto rounded-3xl bg-theme-card border border-white/10 overflow-hidden shadow-2xl relative">
       {/* WhatsApp Style Top Header */}
-      <div className="px-4 py-3 bg-[#110D20] border-b border-white/10 flex items-center justify-between shrink-0 shadow-md">
+      <div className="px-4 py-3 bg-theme-deep border-b border-white/10 flex items-center justify-between shrink-0 shadow-md">
         <div className="flex items-center gap-3 min-w-0">
           <div className="relative shrink-0">
             <img
               src={partnerPhoto || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150'}
               alt={partnerName}
               referrerPolicy="no-referrer"
-              className="w-10 h-10 rounded-full object-cover border-2 border-[#FF477E]/60 shadow"
+              className="w-10 h-10 rounded-full object-cover border-2 border-theme-accent/60 shadow"
             />
-            <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 border-2 border-[#110D20]" />
+            <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 border-2 border-theme-deep" />
           </div>
 
           <div className="min-w-0">
-            <h1 className="font-display font-semibold text-sm sm:text-base text-[#FFF7FA] truncate">
+            <h1 className="font-display font-semibold text-sm sm:text-base text-theme-text truncate">
               {partnerName}
             </h1>
             <p className="text-[11px] text-emerald-400 font-medium flex items-center gap-1">
@@ -370,25 +503,25 @@ export const ChatScreen: React.FC<{
           <button
             type="button"
             onClick={() => handleStartCall('audio')}
-            className="w-10 h-10 rounded-full bg-white/5 hover:bg-white/10 text-[#FFF7FA] flex items-center justify-center transition-colors border border-white/10 shadow-sm"
+            className="w-10 h-10 rounded-full bg-white/5 hover:bg-white/10 text-theme-text flex items-center justify-center transition-colors border border-white/10 shadow-sm"
             title="Start Audio Call"
             aria-label="Start Audio Call"
           >
-            <Phone className="w-4 h-4 text-[#FF477E]" />
+            <Phone className="w-4 h-4 text-theme-accent" />
           </button>
         </div>
       </div>
 
-      {/* Messages Scroll Feed with WhatsApp Chat Wallpaper Pattern */}
-      <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3.5 bg-radial from-[#1A1430]/40 to-[#100D1E]/90">
+      {/* Messages Scroll Feed with Theme Wallpaper */}
+      <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3.5 bg-radial from-theme-elevated/40 to-theme-bg/90">
         {messages.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-center px-4">
-            <div className="w-16 h-16 rounded-3xl bg-[#211638] border border-white/10 flex items-center justify-center text-[#FF477E] mb-3 shadow-xl">
+            <div className="w-16 h-16 rounded-3xl bg-theme-elevated border border-white/10 flex items-center justify-center text-theme-accent mb-3 shadow-xl">
               <Sparkles className="w-7 h-7 animate-pulse" />
             </div>
-            <h2 className="font-display font-semibold text-lg text-[#FFF7FA]">Your Private Space</h2>
-            <p className="mt-1 text-xs text-[#AAA6B7] max-w-xs leading-relaxed">
-              Send messages, share photos, record voice notes, or make live audio calls with {partnerName}.
+            <h2 className="font-display font-semibold text-lg text-theme-text">Your Private Space</h2>
+            <p className="mt-1 text-xs text-theme-muted max-w-xs leading-relaxed">
+              Send messages, share photos, record voice notes, or make live audio calls with {partnerName}. Long press any message to edit or unsend.
             </p>
           </div>
         ) : (
@@ -397,6 +530,7 @@ export const ChatScreen: React.FC<{
             const isAudio = msg.mediaType === 'audio';
             const isImage = msg.mediaType === 'image';
             const isCall = msg.mediaType === 'call';
+            const isEditingTarget = editingMessage?.id === msg.id;
 
             return (
               <div
@@ -413,13 +547,22 @@ export const ChatScreen: React.FC<{
                 )}
 
                 <div
-                  className={`max-w-[82%] sm:max-w-[70%] rounded-2xl relative group shadow-lg transition-all ${
+                  onPointerDown={(e) => handlePointerDown(e, msg)}
+                  onPointerMove={handlePointerMove}
+                  onPointerUp={clearLongPress}
+                  onPointerCancel={clearLongPress}
+                  onContextMenu={(e) => {
+                    e.preventDefault();
+                    clearLongPress();
+                    openMessageMenu(msg);
+                  }}
+                  className={`max-w-[82%] sm:max-w-[70%] rounded-2xl relative group shadow-lg transition-all select-none touch-pan-y ${
                     isCall
-                      ? 'w-full max-w-sm mx-auto bg-[#231A38] border border-[#FF477E]/30 p-3.5 text-center my-2'
+                      ? 'w-full max-w-sm mx-auto bg-theme-elevated border border-theme-accent/30 p-3.5 text-center my-2'
                       : isMe
-                        ? 'bg-gradient-to-r from-[#FF477E] to-[#8D4DE8] text-[#FFF7FA] rounded-br-none p-3'
-                        : 'bg-[#201836] border border-white/10 text-[#FFF7FA] rounded-bl-none p-3'
-                  }`}
+                        ? 'bg-gradient-to-r from-theme-accent to-theme-accent2 text-white rounded-br-none p-3'
+                        : 'bg-theme-elevated border border-white/10 text-theme-text rounded-bl-none p-3'
+                  } ${isEditingTarget ? 'ring-2 ring-theme-accent ring-offset-2 ring-offset-theme-bg' : ''}`}
                 >
                   {/* Image Attachment View */}
                   {isImage && msg.mediaUrl && (
@@ -472,18 +615,18 @@ export const ChatScreen: React.FC<{
                   {isCall && (
                     <div className="flex items-center justify-between gap-3 text-left">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-9 h-9 rounded-full bg-[#FF477E]/20 text-[#FF477E] flex items-center justify-center shrink-0">
+                        <div className="w-9 h-9 rounded-full bg-theme-accent/20 text-theme-accent flex items-center justify-center shrink-0">
                           <Phone className="w-4 h-4" />
                         </div>
                         <div>
-                          <p className="text-xs font-semibold text-[#FFF7FA]">{msg.text}</p>
-                          <p className="text-[10px] text-[#AAA6B7]">Tap to call back</p>
+                          <p className="text-xs font-semibold text-theme-text">{msg.text}</p>
+                          <p className="text-[10px] text-theme-muted">Tap to call back · Long press for options</p>
                         </div>
                       </div>
                       <button
                         type="button"
                         onClick={() => handleStartCall('audio')}
-                        className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#FF477E] to-[#8D4DE8] text-xs font-semibold text-white shadow hover:opacity-95"
+                        className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-theme-accent to-theme-accent2 text-xs font-semibold text-white shadow hover:opacity-95"
                       >
                         Call
                       </button>
@@ -495,13 +638,17 @@ export const ChatScreen: React.FC<{
                     <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">{msg.text}</p>
                   )}
 
-                  {/* Message Meta: Time & WhatsApp Checkmarks */}
+                  {/* Message Meta: Time, Edited badge & WhatsApp Checkmarks */}
                   {!isCall && (
                     <div
                       className={`mt-1 flex items-center justify-end gap-1.5 text-[10px] ${
-                        isMe ? 'text-white/80' : 'text-[#AAA6B7]'
+                        isMe ? 'text-white/80' : 'text-theme-muted'
                       }`}
                     >
+                      {msg.isEdited && (
+                        <span className="italic opacity-85">Edited</span>
+                      )}
+
                       <span>
                         {msg.createdAt?.toDate
                           ? msg.createdAt.toDate().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -525,12 +672,25 @@ export const ChatScreen: React.FC<{
                       <button
                         type="button"
                         onClick={() => handleToggleFavorite(msg)}
-                        className={`ml-1 transition-opacity ${
-                          msg.isFavorite ? 'opacity-100 text-rose-300' : 'opacity-0 group-hover:opacity-100'
+                        className={`ml-0.5 transition-opacity ${
+                          msg.isFavorite ? 'opacity-100 text-rose-200' : 'opacity-0 group-hover:opacity-100 focus:opacity-100'
                         }`}
                         aria-label="Heart message"
                       >
                         <Heart className={`w-3.5 h-3.5 ${msg.isFavorite ? 'fill-current' : ''}`} />
+                      </button>
+
+                      {/* Quick Options Menu Trigger for Desktop / Accessibility */}
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openMessageMenu(msg);
+                        }}
+                        className="opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity p-0.5 rounded hover:bg-white/10"
+                        aria-label="Message options"
+                      >
+                        <MoreVertical className="w-3 h-3" />
                       </button>
                     </div>
                   )}
@@ -542,9 +702,32 @@ export const ChatScreen: React.FC<{
         <div ref={messagesEndRef} />
       </div>
 
+      {/* Editing Message Banner */}
+      {editingMessage && (
+        <div className="px-4 py-2 bg-theme-elevated border-t border-white/10 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-7 h-7 rounded-xl bg-theme-accent/20 text-theme-accent flex items-center justify-center shrink-0">
+              <Pencil className="w-3.5 h-3.5" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold text-theme-accent">Editing message</p>
+              <p className="text-xs text-theme-muted truncate">{editingMessage.text || 'Photo caption'}</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={handleCancelEdit}
+            className="p-1.5 rounded-full bg-white/10 text-theme-muted hover:text-theme-text transition-colors shrink-0"
+            aria-label="Cancel edit"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
+
       {/* Selected Image Preview (Prior to sending) */}
-      {selectedImage && (
-        <div className="px-4 py-2 bg-[#120E22] border-t border-white/10 flex items-center gap-3">
+      {selectedImage && !editingMessage && (
+        <div className="px-4 py-2 bg-theme-deep border-t border-white/10 flex items-center gap-3">
           <div className="relative w-14 h-14 rounded-xl overflow-hidden border border-white/20 shrink-0">
             <img src={selectedImage} alt="Selected preview" className="w-full h-full object-cover" />
             <button
@@ -555,13 +738,13 @@ export const ChatScreen: React.FC<{
               <X className="w-3 h-3" />
             </button>
           </div>
-          <span className="text-xs text-[#AAA6B7]">Photo ready to send with your message</span>
+          <span className="text-xs text-theme-muted">Photo ready to send with your message</span>
         </div>
       )}
 
       {/* Voice Recording Active Bar */}
       {isRecording ? (
-        <div className="p-3 sm:p-4 bg-[#140F24] border-t border-white/10 flex items-center justify-between gap-4">
+        <div className="p-3 sm:p-4 bg-theme-deep border-t border-white/10 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <span className="w-3 h-3 rounded-full bg-rose-500 animate-ping" />
             <span className="font-mono text-sm font-semibold text-rose-400">
@@ -573,7 +756,7 @@ export const ChatScreen: React.FC<{
             <button
               type="button"
               onClick={cancelVoiceRecording}
-              className="p-2.5 rounded-2xl bg-white/10 text-[#AAA6B7] hover:text-rose-400 hover:bg-white/15 transition-colors"
+              className="p-2.5 rounded-2xl bg-white/10 text-theme-muted hover:text-rose-400 hover:bg-white/15 transition-colors"
               title="Cancel recording"
             >
               <Trash2 className="w-5 h-5" />
@@ -582,7 +765,7 @@ export const ChatScreen: React.FC<{
             <button
               type="button"
               onClick={sendVoiceRecording}
-              className="px-4 py-2 rounded-2xl bg-gradient-to-r from-[#FF477E] to-[#8D4DE8] text-white text-xs font-semibold flex items-center gap-1.5 shadow-lg"
+              className="px-4 py-2 rounded-2xl bg-gradient-to-r from-theme-accent to-theme-accent2 text-white text-xs font-semibold flex items-center gap-1.5 shadow-lg"
             >
               <Send className="w-4 h-4" />
               <span>Send Voice</span>
@@ -593,57 +776,161 @@ export const ChatScreen: React.FC<{
         /* Standard WhatsApp Message Input Bar */
         <form
           onSubmit={handleSendMessage}
-          className="p-2.5 sm:p-3 bg-[#110D20] border-t border-white/10 flex items-center gap-2 shrink-0"
+          className="p-2.5 sm:p-3 bg-theme-deep border-t border-white/10 flex items-center gap-2 shrink-0"
         >
-          {/* Media Attachment Button */}
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            className="w-10 h-10 rounded-2xl bg-white/5 hover:bg-white/10 text-[#AAA6B7] hover:text-[#FFF7FA] flex items-center justify-center shrink-0 transition-colors"
-            title="Attach photo"
-            aria-label="Attach photo"
-          >
-            <Paperclip className="w-4 h-4" />
-          </button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            onChange={handleImageSelect}
-            className="hidden"
-          />
+          {/* Media Attachment Button (hidden while editing an existing message) */}
+          {!editingMessage && (
+            <>
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="w-10 h-10 rounded-2xl bg-white/5 hover:bg-white/10 text-theme-muted hover:text-theme-text flex items-center justify-center shrink-0 transition-colors"
+                title="Attach photo"
+                aria-label="Attach photo"
+              >
+                <Paperclip className="w-4 h-4" />
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleImageSelect}
+                className="hidden"
+              />
+            </>
+          )}
 
           {/* Text Input Field */}
           <input
+            ref={inputRef}
             type="text"
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
-            placeholder={`Message ${partnerName}...`}
-            className="flex-1 min-h-[44px] px-4 rounded-2xl bg-[#1A1430] border border-white/10 text-sm text-[#FFF7FA] placeholder:text-[#AAA6B7]/50 focus:outline-none focus:border-[#FF477E] transition-colors"
+            placeholder={editingMessage ? 'Edit your message...' : `Message ${partnerName}...`}
+            className="flex-1 min-h-[44px] px-4 rounded-2xl bg-theme-card border border-white/10 text-sm text-theme-text placeholder:text-theme-muted/50 focus:outline-none focus:border-theme-accent transition-colors"
           />
 
-          {/* If text or image present: Send button; Else: WhatsApp Mic button */}
-          {inputText.trim() || selectedImage ? (
+          {/* Submit / Save Edit or Voice Note */}
+          {editingMessage || inputText.trim() || selectedImage ? (
             <button
               type="submit"
               disabled={sending}
-              className="w-11 h-11 rounded-2xl bg-gradient-to-r from-[#FF477E] to-[#8D4DE8] text-white flex items-center justify-center shrink-0 hover:opacity-95 shadow-lg transition-transform active:scale-95"
-              aria-label="Send message"
+              className="w-11 h-11 rounded-2xl bg-gradient-to-r from-theme-accent to-theme-accent2 text-white flex items-center justify-center shrink-0 hover:opacity-95 shadow-lg transition-transform active:scale-95"
+              aria-label={editingMessage ? 'Save edited message' : 'Send message'}
             >
-              <Send className="w-4 h-4" />
+              {editingMessage ? <Check className="w-4 h-4" /> : <Send className="w-4 h-4" />}
             </button>
           ) : (
             <button
               type="button"
               onClick={startVoiceRecording}
-              className="w-11 h-11 rounded-2xl bg-white/10 hover:bg-white/15 text-[#FFF7FA] flex items-center justify-center shrink-0 shadow transition-colors"
+              className="w-11 h-11 rounded-2xl bg-white/10 hover:bg-white/15 text-theme-text flex items-center justify-center shrink-0 shadow transition-colors"
               title="Record voice note"
               aria-label="Record voice note"
             >
-              <Mic className="w-4 h-4 text-[#FF477E]" />
+              <Mic className="w-4 h-4 text-theme-accent" />
             </button>
           )}
         </form>
+      )}
+
+      {/* Long-Press Message Action Sheet */}
+      {menuMessage && (
+        <div
+          onClick={() => setMenuMessage(null)}
+          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-4 animate-in fade-in duration-150"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm rounded-3xl bg-theme-card border border-white/15 p-4 shadow-2xl space-y-3"
+          >
+            {/* Preview Snippet */}
+            <div className="px-3.5 py-2.5 rounded-2xl bg-theme-elevated/80 border border-white/10 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold text-theme-accent">
+                  {menuMessage.senderId === profile.uid ? 'Your message' : menuMessage.senderName}
+                </p>
+                <p className="text-xs text-theme-text truncate mt-0.5">
+                  {menuMessage.text
+                    ? menuMessage.text
+                    : menuMessage.mediaType === 'audio'
+                      ? 'Voice note'
+                      : menuMessage.mediaType === 'image'
+                        ? 'Photo'
+                        : 'Call summary'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMenuMessage(null)}
+                className="p-1.5 rounded-full bg-white/10 text-theme-muted hover:text-theme-text shrink-0"
+                aria-label="Close menu"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-1.5">
+              {/* Heart Reaction */}
+              {menuMessage.mediaType !== 'call' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const target = menuMessage;
+                    setMenuMessage(null);
+                    handleToggleFavorite(target);
+                  }}
+                  className="w-full min-h-[46px] px-4 rounded-2xl bg-white/5 hover:bg-white/10 text-sm font-medium text-theme-text flex items-center gap-3 transition-colors"
+                >
+                  <Heart
+                    className={`w-4 h-4 ${
+                      menuMessage.isFavorite ? 'text-rose-400 fill-current' : 'text-theme-accent'
+                    }`}
+                  />
+                  <span>{menuMessage.isFavorite ? 'Remove Heart' : 'React with Heart'}</span>
+                </button>
+              )}
+
+              {/* Copy Text */}
+              {menuMessage.text && menuMessage.mediaType !== 'call' && (
+                <button
+                  type="button"
+                  onClick={() => handleCopyMessage(menuMessage)}
+                  className="w-full min-h-[46px] px-4 rounded-2xl bg-white/5 hover:bg-white/10 text-sm font-medium text-theme-text flex items-center gap-3 transition-colors"
+                >
+                  <Copy className="w-4 h-4 text-theme-muted" />
+                  <span>Copy Text</span>
+                </button>
+              )}
+
+              {/* Edit Message (Sender only, non-audio & non-call) */}
+              {menuMessage.senderId === profile.uid &&
+                menuMessage.mediaType !== 'audio' &&
+                menuMessage.mediaType !== 'call' && (
+                  <button
+                    type="button"
+                    onClick={() => handleStartEdit(menuMessage)}
+                    className="w-full min-h-[46px] px-4 rounded-2xl bg-white/5 hover:bg-white/10 text-sm font-medium text-theme-text flex items-center gap-3 transition-colors"
+                  >
+                    <Pencil className="w-4 h-4 text-theme-accent" />
+                    <span>Edit Message</span>
+                  </button>
+                )}
+
+              {/* Unsend Message (Sender only) */}
+              {menuMessage.senderId === profile.uid && (
+                <button
+                  type="button"
+                  onClick={() => handleUnsendMessage(menuMessage)}
+                  className="w-full min-h-[46px] px-4 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/25 text-sm font-semibold text-rose-300 flex items-center gap-3 transition-colors"
+                >
+                  <Trash2 className="w-4 h-4 text-rose-400" />
+                  <span>Unsend for Everyone</span>
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Lightbox Modal for Full Screen Image View */}
@@ -671,6 +958,7 @@ export const ChatScreen: React.FC<{
       {/* Live Audio Call Modal */}
       {activeCall && (
         <CallModal
+          key={activeCall.id}
           call={activeCall}
           profile={profile}
           couple={couple}

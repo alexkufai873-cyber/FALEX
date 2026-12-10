@@ -170,17 +170,17 @@ export const AuthScreen: React.FC<{
 
   if (pendingVerificationUser) {
     return (
-      <div className="min-h-dvh bg-gradient-to-b from-[#101022] via-[#17122D] to-[#211638] text-[#FFF7FA] flex items-center justify-center p-6">
-        <div className="w-full max-w-md rounded-3xl bg-[#191430]/90 border border-white/10 p-6 sm:p-8 shadow-2xl">
+      <div className="min-h-dvh bg-gradient-to-b from-theme-bg via-theme-bg-mid to-theme-bg-end text-theme-text flex items-center justify-center p-6">
+        <div className="w-full max-w-md rounded-3xl bg-theme-card/90 border border-white/10 p-6 sm:p-8 shadow-2xl">
           <div className="flex justify-center mb-5">
             <FalxLogo size="lg" />
           </div>
-          <h1 className="font-display text-2xl font-semibold text-center text-[#FFF7FA]">
+          <h1 className="font-display text-2xl font-semibold text-center text-theme-text">
             Verify Your Email
           </h1>
-          <p className="mt-2 text-sm text-center text-[#AAA6B7] leading-relaxed">
+          <p className="mt-2 text-sm text-center text-theme-muted leading-relaxed">
             We sent a verification link to{' '}
-            <span className="text-[#FFF7FA] font-medium">{pendingVerificationUser.email}</span>.
+            <span className="text-theme-text font-medium">{pendingVerificationUser.email}</span>.
             Open the link to unlock your private couple space.
           </p>
 
@@ -196,7 +196,7 @@ export const AuthScreen: React.FC<{
                   setLoading(false);
                 }
               }}
-              className="w-full min-h-[48px] rounded-2xl bg-gradient-to-r from-[#FF477E] to-[#8D4DE8] text-sm font-semibold text-[#FFF7FA] inline-flex items-center justify-center gap-2 hover:opacity-95"
+              className="w-full min-h-[48px] rounded-2xl bg-gradient-to-r from-theme-accent to-theme-accent2 text-sm font-semibold text-white inline-flex items-center justify-center gap-2 hover:opacity-95"
             >
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
               <span>I Have Verified — Continue</span>
@@ -216,7 +216,7 @@ export const AuthScreen: React.FC<{
                   setLoading(false);
                 }
               }}
-              className="w-full min-h-[46px] rounded-2xl border border-white/15 bg-white/5 text-sm font-medium text-[#FFF7FA] hover:bg-white/10"
+              className="w-full min-h-[46px] rounded-2xl border border-white/15 bg-white/5 text-sm font-medium text-theme-text hover:bg-white/10"
             >
               Resend Verification Email
             </button>
@@ -224,7 +224,7 @@ export const AuthScreen: React.FC<{
             <button
               type="button"
               onClick={() => signOut(auth)}
-              className="w-full min-h-[44px] rounded-2xl text-sm text-[#AAA6B7] hover:text-[#FFF7FA] inline-flex items-center justify-center gap-2"
+              className="w-full min-h-[44px] rounded-2xl text-sm text-theme-muted hover:text-theme-text inline-flex items-center justify-center gap-2"
             >
               <LogOut className="w-4 h-4" />
               <span>Use a different account</span>
@@ -236,22 +236,22 @@ export const AuthScreen: React.FC<{
   }
 
   return (
-    <div className="min-h-dvh bg-gradient-to-b from-[#101022] via-[#16112B] to-[#211638] text-[#FFF7FA] flex flex-col justify-between p-5 sm:p-8">
+    <div className="min-h-dvh bg-gradient-to-b from-theme-bg via-theme-bg-mid to-theme-bg-end text-theme-text flex flex-col justify-between p-5 sm:p-8">
       <div className="max-w-md w-full mx-auto flex items-center justify-between pt-safe">
         <FalxLogo size="sm" />
         <PWAInstallButton />
       </div>
 
       <div className="max-w-md w-full mx-auto my-auto py-6">
-        <div className="rounded-3xl bg-[#191430]/90 border border-white/10 p-6 sm:p-8 shadow-2xl">
-          <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#FFF7FA]">
+        <div className="rounded-3xl bg-theme-card/90 border border-white/10 p-6 sm:p-8 shadow-2xl">
+          <h1 className="font-display text-2xl sm:text-3xl font-semibold text-theme-text">
             {mode === 'login'
               ? 'Welcome Back'
               : mode === 'register'
                 ? 'Create Your Account'
                 : 'Reset Password'}
           </h1>
-          <p className="mt-1.5 text-sm text-[#AAA6B7]">
+          <p className="mt-1.5 text-sm text-theme-muted">
             {mode === 'login'
               ? 'Sign in to reconnect with your partner.'
               : mode === 'register'
@@ -262,7 +262,7 @@ export const AuthScreen: React.FC<{
           <form onSubmit={handleEmailSubmit} className="mt-6 space-y-4">
             {mode === 'register' && (
               <div className="space-y-3">
-                <label className="block text-xs font-medium text-[#AAA6B7]">Choose Avatar</label>
+                <label className="block text-xs font-medium text-theme-muted">Choose Avatar</label>
                 <div className="flex items-center gap-3">
                   {AVATAR_PRESETS.map((preset, idx) => (
                     <button
@@ -275,7 +275,7 @@ export const AuthScreen: React.FC<{
                       }}
                       className={`w-14 h-14 rounded-2xl overflow-hidden border-2 transition-all ${
                         selectedPreset === preset && !avatarPreview
-                          ? 'border-[#FF477E] scale-105 shadow-lg'
+                          ? 'border-theme-accent scale-105 shadow-lg'
                           : 'border-white/10 opacity-70 hover:opacity-100'
                       }`}
                     >
@@ -285,15 +285,15 @@ export const AuthScreen: React.FC<{
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className={`w-14 h-14 rounded-2xl bg-[#211638] border-2 flex items-center justify-center overflow-hidden transition-all ${
-                      avatarPreview ? 'border-[#FF477E] scale-105 shadow-lg' : 'border-white/10 hover:border-[#FF477E]/60'
+                    className={`w-14 h-14 rounded-2xl bg-theme-elevated border-2 flex items-center justify-center overflow-hidden transition-all ${
+                      avatarPreview ? 'border-theme-accent scale-105 shadow-lg' : 'border-white/10 hover:border-theme-accent/60'
                     }`}
                     title="Upload custom photo"
                   >
                     {avatarPreview ? (
                       <img src={avatarPreview} alt="Preview" className="w-full h-full object-cover" />
                     ) : (
-                      <Camera className="w-5 h-5 text-[#AAA6B7]" />
+                      <Camera className="w-5 h-5 text-theme-muted" />
                     )}
                   </button>
                 </div>
@@ -309,11 +309,11 @@ export const AuthScreen: React.FC<{
 
             {mode === 'register' && (
               <div>
-                <label className="block text-xs font-medium text-[#AAA6B7] mb-1.5" htmlFor="falex-name">
+                <label className="block text-xs font-medium text-theme-muted mb-1.5" htmlFor="falex-name">
                   Display name
                 </label>
                 <div className="relative">
-                  <UserIcon className="w-4 h-4 text-[#AAA6B7] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <UserIcon className="w-4 h-4 text-theme-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     id="falex-name"
                     type="text"
@@ -321,53 +321,53 @@ export const AuthScreen: React.FC<{
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
                     placeholder="Alex"
-                    className="w-full min-h-[46px] pl-10 pr-4 rounded-2xl bg-[#101022]/80 border border-white/10 text-sm text-[#FFF7FA] placeholder:text-[#AAA6B7]/50 focus:outline-none focus:border-[#FF477E]"
+                    className="w-full min-h-[46px] pl-10 pr-4 rounded-2xl bg-theme-bg/80 border border-white/10 text-sm text-theme-text placeholder:text-theme-muted/50 focus:outline-none focus:border-theme-accent"
                   />
                 </div>
               </div>
             )}
 
             <div>
-              <label className="block text-xs font-medium text-[#AAA6B7] mb-1.5" htmlFor="falex-email">
+              <label className="block text-xs font-medium text-theme-muted mb-1.5" htmlFor="falex-email">
                 Email address
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-[#AAA6B7] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Mail className="w-4 h-4 text-theme-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   id="falex-email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full min-h-[46px] pl-10 pr-4 rounded-2xl bg-[#101022]/80 border border-white/10 text-sm text-[#FFF7FA] placeholder:text-[#AAA6B7]/50 focus:outline-none focus:border-[#FF477E]"
+                  className="w-full min-h-[46px] pl-10 pr-4 rounded-2xl bg-theme-bg/80 border border-white/10 text-sm text-theme-text placeholder:text-theme-muted/50 focus:outline-none focus:border-theme-accent"
                 />
               </div>
             </div>
 
             {mode !== 'forgot' && (
               <div>
-                <label className="block text-xs font-medium text-[#AAA6B7] mb-1.5" htmlFor="falex-password">
+                <label className="block text-xs font-medium text-theme-muted mb-1.5" htmlFor="falex-password">
                   Password
                 </label>
                 <div className="relative">
-                  <Lock className="w-4 h-4 text-[#AAA6B7] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Lock className="w-4 h-4 text-theme-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     id="falex-password"
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Minimum 6 characters"
-                    className="w-full min-h-[46px] pl-10 pr-4 rounded-2xl bg-[#101022]/80 border border-white/10 text-sm text-[#FFF7FA] placeholder:text-[#AAA6B7]/50 focus:outline-none focus:border-[#FF477E]"
+                    className="w-full min-h-[46px] pl-10 pr-4 rounded-2xl bg-theme-bg/80 border border-white/10 text-sm text-theme-text placeholder:text-theme-muted/50 focus:outline-none focus:border-theme-accent"
                   />
                 </div>
               </div>
             )}
 
             {errorMsg && (
-              <div className="rounded-2xl bg-[#FF477E]/12 border border-[#FF477E]/30 px-3.5 py-2.5 text-xs text-[#FFF7FA] leading-relaxed">
+              <div className="rounded-2xl bg-theme-accent/12 border border-theme-accent/30 px-3.5 py-2.5 text-xs text-theme-text leading-relaxed">
                 {errorMsg}
                 {showEmailProviderHint && (
-                  <p className="mt-1.5 text-[#AAA6B7]">
+                  <p className="mt-1.5 text-theme-muted">
                     In Firebase Console → Authentication → Sign-in method, enable Email/Password.
                   </p>
                 )}
@@ -382,7 +382,7 @@ export const AuthScreen: React.FC<{
                     setErrorMsg('');
                     setMode('forgot');
                   }}
-                  className="text-xs font-medium text-[#FF477E] hover:underline py-1"
+                  className="text-xs font-medium text-theme-accent hover:underline py-1"
                 >
                   Forgot password?
                 </button>
@@ -392,7 +392,7 @@ export const AuthScreen: React.FC<{
             <button
               type="submit"
               disabled={loading}
-              className="w-full min-h-[48px] rounded-2xl bg-gradient-to-r from-[#FF477E] to-[#8D4DE8] text-sm font-semibold text-[#FFF7FA] shadow-lg shadow-[#FF477E]/20 inline-flex items-center justify-center gap-2 hover:opacity-95 disabled:opacity-60"
+              className="w-full min-h-[48px] rounded-2xl bg-gradient-to-r from-theme-accent to-theme-accent2 text-sm font-semibold text-white shadow-lg shadow-theme-accent/20 inline-flex items-center justify-center gap-2 hover:opacity-95 disabled:opacity-60"
             >
               <span>
                 {loading
@@ -407,7 +407,7 @@ export const AuthScreen: React.FC<{
             </button>
           </form>
 
-          <div className="mt-5 pt-4 border-t border-white/10 text-center text-xs text-[#AAA6B7]">
+          <div className="mt-5 pt-4 border-t border-white/10 text-center text-xs text-theme-muted">
             {mode === 'login' ? (
               <>
                 New to FALEX?{' '}
@@ -417,7 +417,7 @@ export const AuthScreen: React.FC<{
                     setErrorMsg('');
                     setMode('register');
                   }}
-                  className="text-[#FF477E] font-semibold hover:underline"
+                  className="text-theme-accent font-semibold hover:underline"
                 >
                   Create an account
                 </button>
@@ -431,7 +431,7 @@ export const AuthScreen: React.FC<{
                     setErrorMsg('');
                     setMode('login');
                   }}
-                  className="text-[#FF477E] font-semibold hover:underline"
+                  className="text-theme-accent font-semibold hover:underline"
                 >
                   Sign in
                 </button>
@@ -441,7 +441,7 @@ export const AuthScreen: React.FC<{
         </div>
       </div>
 
-      <p className="text-center text-xs text-[#AAA6B7]/70 pb-safe">
+      <p className="text-center text-xs text-theme-muted/70 pb-safe">
         Private space encrypted &amp; scoped to two partners.
       </p>
     </div>

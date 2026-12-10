@@ -86,17 +86,17 @@ export const OurJourneyScreen: React.FC<{
       <button
         type="button"
         onClick={onBack}
-        className="min-h-[44px] inline-flex items-center gap-2 text-sm text-[#AAA6B7] hover:text-[#FFF7FA]"
+        className="min-h-[44px] inline-flex items-center gap-2 text-sm text-theme-muted hover:text-theme-text"
       >
         <ArrowLeft className="w-4 h-4" />
         Back
       </button>
 
       <div>
-        <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#FFF7FA]">
+        <h1 className="font-display text-2xl sm:text-3xl font-semibold text-theme-text">
           Our Journey
         </h1>
-        <p className="mt-1 text-sm text-[#AAA6B7]">
+        <p className="mt-1 text-sm text-theme-muted">
           Every day, month, and year counted together.
         </p>
       </div>
@@ -105,54 +105,54 @@ export const OurJourneyScreen: React.FC<{
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          className="rounded-3xl bg-gradient-to-br from-[#211638] to-[#17122B] border border-[#FF477E]/30 p-6 sm:p-8 text-center space-y-6 shadow-2xl"
+          className="rounded-3xl bg-gradient-to-br from-theme-elevated to-theme-card border border-theme-accent/30 p-6 sm:p-8 text-center space-y-6 shadow-2xl"
         >
-          <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#FF477E]">
-            <Heart className="w-4 h-4 fill-[#FF477E]" />
+          <div className="inline-flex items-center gap-2 text-xs font-semibold text-theme-accent">
+            <Heart className="w-4 h-4 fill-theme-accent" />
             <span>Together Since {couple.relationshipStartDate}</span>
           </div>
 
           <div>
-            <div className="font-mono text-5xl sm:text-6xl font-bold text-[#FFF7FA] tabular-nums">
+            <div className="font-mono text-5xl sm:text-6xl font-bold text-theme-text tabular-nums">
               {metrics.totalDays.toLocaleString()}
             </div>
-            <div className="mt-1 text-sm text-[#AAA6B7]">Total Days Together</div>
+            <div className="mt-1 text-sm text-theme-muted">Total Days Together</div>
           </div>
 
           <div className="grid grid-cols-3 gap-3">
-            <div className="rounded-2xl bg-[#101022]/80 border border-white/10 p-4">
-              <div className="font-mono text-2xl font-bold text-[#FF477E] tabular-nums">
+            <div className="rounded-2xl bg-theme-bg/80 border border-white/10 p-4">
+              <div className="font-mono text-2xl font-bold text-theme-accent tabular-nums">
                 {metrics.years}
               </div>
-              <div className="text-xs text-[#AAA6B7]">Years</div>
+              <div className="text-xs text-theme-muted">Years</div>
             </div>
-            <div className="rounded-2xl bg-[#101022]/80 border border-white/10 p-4">
-              <div className="font-mono text-2xl font-bold text-[#8D4DE8] tabular-nums">
+            <div className="rounded-2xl bg-theme-bg/80 border border-white/10 p-4">
+              <div className="font-mono text-2xl font-bold text-theme-accent2 tabular-nums">
                 {metrics.totalMonths}
               </div>
-              <div className="text-xs text-[#AAA6B7]">Months</div>
+              <div className="text-xs text-theme-muted">Months</div>
             </div>
-            <div className="rounded-2xl bg-[#101022]/80 border border-white/10 p-4">
-              <div className="font-mono text-2xl font-bold text-[#FFF7FA] tabular-nums">
+            <div className="rounded-2xl bg-theme-bg/80 border border-white/10 p-4">
+              <div className="font-mono text-2xl font-bold text-theme-text tabular-nums">
                 {metrics.daysToNextAnniv === 0 ? 'Today!' : `${metrics.daysToNextAnniv}d`}
               </div>
-              <div className="text-xs text-[#AAA6B7]">Next Anniversary</div>
+              <div className="text-xs text-theme-muted">Next Anniversary</div>
             </div>
           </div>
 
-          <div className="font-mono text-xs text-[#AAA6B7] tabular-nums">
+          <div className="font-mono text-xs text-theme-muted tabular-nums">
             +{String(metrics.totalHours).padStart(2, '0')}h :{' '}
             {String(metrics.totalMinutes).padStart(2, '0')}m :{' '}
             {String(metrics.totalSeconds).padStart(2, '0')}s
           </div>
         </motion.div>
       ) : (
-        <div className="rounded-3xl bg-[#1A1530] border border-white/10 p-8 text-center">
-          <CalendarHeart className="w-10 h-10 text-[#FF477E] mx-auto mb-3" />
-          <h2 className="font-display text-lg font-semibold text-[#FFF7FA]">
+        <div className="rounded-3xl bg-theme-card border border-white/10 p-8 text-center">
+          <CalendarHeart className="w-10 h-10 text-theme-accent mx-auto mb-3" />
+          <h2 className="font-display text-lg font-semibold text-theme-text">
             When did your story begin?
           </h2>
-          <p className="mt-1 text-xs text-[#AAA6B7]">
+          <p className="mt-1 text-xs text-theme-muted">
             Add your relationship start date below to activate your live anniversary counter.
           </p>
         </div>
@@ -160,10 +160,10 @@ export const OurJourneyScreen: React.FC<{
 
       <form
         onSubmit={handleSaveStartDate}
-        className="rounded-3xl bg-[#1A1530] border border-white/10 p-5 flex flex-col sm:flex-row sm:items-end gap-3"
+        className="rounded-3xl bg-theme-card border border-white/10 p-5 flex flex-col sm:flex-row sm:items-end gap-3"
       >
         <div className="flex-1">
-          <label htmlFor="rel-start" className="block text-xs font-medium text-[#AAA6B7] mb-1.5">
+          <label htmlFor="rel-start" className="block text-xs font-medium text-theme-muted mb-1.5">
             Relationship start date
           </label>
           <input
@@ -172,13 +172,13 @@ export const OurJourneyScreen: React.FC<{
             required
             value={dateInput}
             onChange={(e) => setDateInput(e.target.value)}
-            className="w-full min-h-[46px] px-4 rounded-2xl bg-[#101022] border border-white/15 text-sm text-[#FFF7FA]"
+            className="w-full min-h-[46px] px-4 rounded-2xl bg-theme-bg border border-white/15 text-sm text-theme-text"
           />
         </div>
         <button
           type="submit"
           disabled={saving}
-          className="min-h-[46px] px-6 rounded-2xl bg-gradient-to-r from-[#FF477E] to-[#8D4DE8] text-sm font-semibold text-[#FFF7FA] whitespace-nowrap"
+          className="min-h-[46px] px-6 rounded-2xl bg-gradient-to-r from-theme-accent to-theme-accent2 text-sm font-semibold text-white whitespace-nowrap"
         >
           {saving ? 'Saving...' : 'Save Date'}
         </button>

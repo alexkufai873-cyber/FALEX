@@ -65,17 +65,17 @@ export const NotificationsScreen: React.FC<{
     switch (type) {
       case 'game_invite':
       case 'partner_joined_game':
-        return <Gamepad2 className="w-4 h-4 text-[#FF477E]" />;
+        return <Gamepad2 className="w-4 h-4 text-theme-accent" />;
       case 'memory_added':
-        return <Image className="w-4 h-4 text-[#8D4DE8]" />;
+        return <Image className="w-4 h-4 text-theme-accent2" />;
       case 'love_note':
-        return <MessageCircleHeart className="w-4 h-4 text-[#FF477E]" />;
+        return <MessageCircleHeart className="w-4 h-4 text-theme-accent" />;
       case 'important_date':
-        return <CalendarHeart className="w-4 h-4 text-[#8D4DE8]" />;
+        return <CalendarHeart className="w-4 h-4 text-theme-accent2" />;
       case 'daily_challenge':
-        return <Flame className="w-4 h-4 text-[#FF477E]" />;
+        return <Flame className="w-4 h-4 text-theme-accent" />;
       default:
-        return <Heart className="w-4 h-4 text-[#FF477E]" />;
+        return <Heart className="w-4 h-4 text-theme-accent" />;
     }
   };
 
@@ -85,7 +85,7 @@ export const NotificationsScreen: React.FC<{
         <button
           type="button"
           onClick={onBack}
-          className="min-h-[44px] inline-flex items-center gap-2 text-sm text-[#AAA6B7] hover:text-[#FFF7FA]"
+          className="min-h-[44px] inline-flex items-center gap-2 text-sm text-theme-muted hover:text-theme-text"
         >
           <ArrowLeft className="w-4 h-4" />
           Back
@@ -95,28 +95,28 @@ export const NotificationsScreen: React.FC<{
           <button
             type="button"
             onClick={handleMarkAllRead}
-            className="min-h-[40px] px-3.5 rounded-xl bg-white/5 text-xs font-medium text-[#FFF7FA] inline-flex items-center gap-1.5 hover:bg-white/10"
+            className="min-h-[40px] px-3.5 rounded-xl bg-white/5 text-xs font-medium text-theme-text inline-flex items-center gap-1.5 hover:bg-white/10"
           >
-            <CheckCheck className="w-4 h-4 text-[#FF477E]" />
+            <CheckCheck className="w-4 h-4 text-theme-accent" />
             <span>Mark all read</span>
           </button>
         )}
       </div>
 
       <div>
-        <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#FFF7FA]">
+        <h1 className="font-display text-2xl sm:text-3xl font-semibold text-theme-text">
           Notifications
         </h1>
-        <p className="mt-1 text-sm text-[#AAA6B7]">
+        <p className="mt-1 text-sm text-theme-muted">
           Real-time invites, shared memories, notes, and reminders.
         </p>
       </div>
 
       {notifications.length === 0 ? (
-        <div className="rounded-3xl bg-[#1A1530] border border-white/10 p-8 text-center">
-          <Bell className="w-10 h-10 text-[#AAA6B7]/50 mx-auto mb-3" />
-          <p className="text-sm font-semibold text-[#FFF7FA]">All caught up</p>
-          <p className="mt-1 text-xs text-[#AAA6B7]">
+        <div className="rounded-3xl bg-theme-card border border-white/10 p-8 text-center">
+          <Bell className="w-10 h-10 text-theme-muted/50 mx-auto mb-3" />
+          <p className="text-sm font-semibold text-theme-text">All caught up</p>
+          <p className="mt-1 text-xs text-theme-muted">
             Notifications from your partner will appear here right away.
           </p>
         </div>
@@ -129,21 +129,21 @@ export const NotificationsScreen: React.FC<{
               onClick={() => handleOpenNotification(item)}
               className={`w-full rounded-2xl p-4 text-left border flex items-start gap-3.5 transition-colors ${
                 item.isRead
-                  ? 'bg-[#1A1530]/75 border-white/10'
-                  : 'bg-[#211638] border-[#FF477E]/40'
+                  ? 'bg-theme-card/75 border-white/10'
+                  : 'bg-theme-elevated border-theme-accent/40'
               }`}
             >
-              <div className="w-10 h-10 rounded-xl bg-[#101022] border border-white/10 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-theme-bg border border-white/10 flex items-center justify-center shrink-0">
                 {iconForType(item.type)}
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-sm font-semibold text-[#FFF7FA] truncate">{item.title}</h2>
+                  <h2 className="text-sm font-semibold text-theme-text truncate">{item.title}</h2>
                   {!item.isRead && (
-                    <span className="text-[11px] font-semibold text-[#FF477E] shrink-0">New</span>
+                    <span className="text-[11px] font-semibold text-theme-accent shrink-0">New</span>
                   )}
                 </div>
-                <p className="mt-1 text-xs text-[#AAA6B7] leading-relaxed">{item.body}</p>
+                <p className="mt-1 text-xs text-theme-muted leading-relaxed">{item.body}</p>
               </div>
             </button>
           ))}

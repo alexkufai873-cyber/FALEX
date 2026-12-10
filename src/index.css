@@ -1,30 +1,108 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
-@theme {
-  --font-sans: "Lora", Georgia, serif;
-  --font-display: "Playfair Display", Georgia, serif;
+@theme inline {
+  --font-sans: var(--app-font-sans, "Lora", Georgia, serif);
+  --font-display: var(--app-font-display, "Playfair Display", Georgia, serif);
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-navy-950: #101022;
-  --color-plum-900: #211638;
-  --color-pink-500: #FF477E;
-  --color-violet-500: #8D4DE8;
-  --color-cream-50: #FFF7FA;
-  --color-lavender-400: #AAA6B7;
+  --color-theme-bg: var(--bg-primary);
+  --color-theme-bg-mid: var(--bg-secondary);
+  --color-theme-bg-end: var(--bg-tertiary);
+  --color-theme-deep: var(--bg-deep);
+  --color-theme-card: var(--bg-card);
+  --color-theme-elevated: var(--bg-elevated);
+  --color-theme-danger-bg: var(--bg-danger);
+  --color-theme-accent: var(--accent-primary);
+  --color-theme-accent2: var(--accent-secondary);
+  --color-theme-text: var(--text-primary);
+  --color-theme-muted: var(--text-muted);
+}
+
+:root,
+.theme-midnight {
+  --bg-primary: #101022;
+  --bg-secondary: #141129;
+  --bg-tertiary: #1C1432;
+  --bg-deep: #0D0B1A;
+  --bg-card: #1A1530;
+  --bg-elevated: #231A3E;
+  --bg-danger: #2A1424;
+  --accent-primary: #FF477E;
+  --accent-secondary: #8D4DE8;
+  --text-primary: #FFF7FA;
+  --text-muted: #AAA6B7;
+}
+
+.theme-rose {
+  --bg-primary: #1A0B14;
+  --bg-secondary: #240F1C;
+  --bg-tertiary: #2F1424;
+  --bg-deep: #14080F;
+  --bg-card: #291321;
+  --bg-elevated: #381A2D;
+  --bg-danger: #3B1220;
+  --accent-primary: #FF2E79;
+  --accent-secondary: #FB7185;
+  --text-primary: #FFF5F8;
+  --text-muted: #CCA5B6;
+}
+
+.theme-violet {
+  --bg-primary: #120D22;
+  --bg-secondary: #191230;
+  --bg-tertiary: #231842;
+  --bg-deep: #0E0A1B;
+  --bg-card: #1E1736;
+  --bg-elevated: #2B214D;
+  --bg-danger: #2E152E;
+  --accent-primary: #9B5DE5;
+  --accent-secondary: #EC4899;
+  --text-primary: #FBF7FF;
+  --text-muted: #B6A9CC;
+}
+
+.theme-emerald {
+  --bg-primary: #091713;
+  --bg-secondary: #0D211B;
+  --bg-tertiary: #122C24;
+  --bg-deep: #06110E;
+  --bg-card: #112820;
+  --bg-elevated: #18382D;
+  --bg-danger: #2A181D;
+  --accent-primary: #10B981;
+  --accent-secondary: #0D9488;
+  --text-primary: #F2FDF9;
+  --text-muted: #98BEB0;
+}
+
+.theme-sunset {
+  --bg-primary: #1A100B;
+  --bg-secondary: #24160F;
+  --bg-tertiary: #301D13;
+  --bg-deep: #140B07;
+  --bg-card: #2A1911;
+  --bg-elevated: #3B2317;
+  --bg-danger: #381717;
+  --accent-primary: #F97316;
+  --accent-secondary: #D97706;
+  --text-primary: #FFF9F2;
+  --text-muted: #CBB09E;
 }
 
 @layer base {
   html {
-    background-color: #101022;
-    color: #FFF7FA;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
     font-family: var(--font-sans);
     -webkit-tap-highlight-color: transparent;
+    color-scheme: dark;
   }
 
   body {
     min-height: 100dvh;
-    background-color: #101022;
-    color: #FFF7FA;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
     font-family: var(--font-sans);
     overflow-x: hidden;
   }
@@ -40,43 +118,31 @@
   }
 }
 
-/* Font Families */
-.font-playfair { font-family: "Playfair Display", Georgia, serif; }
-.font-inter { font-family: "Inter", system-ui, -apple-system, sans-serif; }
-.font-jakarta { font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif; }
-.font-lora { font-family: "Lora", Georgia, serif; }
-.font-cinzel { font-family: "Cinzel", Georgia, serif; }
-
-/* Themes */
-.theme-midnight {
-  --bg-primary: #101022;
-  --bg-card: #191430;
-  --accent-primary: #FF477E;
-  --accent-secondary: #8D4DE8;
+/* Font Families (updates both body and display tokens app-wide) */
+.font-playfair {
+  --app-font-sans: "Lora", Georgia, serif;
+  --app-font-display: "Playfair Display", Georgia, serif;
+  font-family: var(--app-font-sans);
 }
-.theme-rose {
-  --bg-primary: #1A0F1A;
-  --bg-card: #281625;
-  --accent-primary: #FF2A6D;
-  --accent-secondary: #FF7597;
+.font-inter {
+  --app-font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --app-font-display: "Inter", system-ui, -apple-system, sans-serif;
+  font-family: var(--app-font-sans);
 }
-.theme-violet {
-  --bg-primary: #13101E;
-  --bg-card: #221B36;
-  --accent-primary: #9B5DE5;
-  --accent-secondary: #F15BB5;
+.font-jakarta {
+  --app-font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --app-font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  font-family: var(--app-font-sans);
 }
-.theme-emerald {
-  --bg-primary: #0E1A16;
-  --bg-card: #142C23;
-  --accent-primary: #00F5D4;
-  --accent-secondary: #7B2CBF;
+.font-lora {
+  --app-font-sans: "Lora", Georgia, serif;
+  --app-font-display: "Lora", Georgia, serif;
+  font-family: var(--app-font-sans);
 }
-.theme-sunset {
-  --bg-primary: #1C130E;
-  --bg-card: #301E17;
-  --accent-primary: #FFB703;
-  --accent-secondary: #FB8500;
+.font-cinzel {
+  --app-font-sans: "Lora", Georgia, serif;
+  --app-font-display: "Cinzel", Georgia, serif;
+  font-family: var(--app-font-sans);
 }
 
 .tabular-nums {
@@ -125,5 +191,5 @@
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 71, 126, 0.45);
+  background: color-mix(in srgb, var(--accent-primary) 55%, transparent);
 }

@@ -175,7 +175,11 @@ export const CoupleConnectScreen: React.FC<{
         updatedAt: serverTimestamp(),
       });
       triggerHaptic([20, 40, 20], profile.hapticsEnabled);
-      confetti({ particleCount: 70, spread: 65, origin: { y: 0.6 }, colors: ['#FF477E', '#8D4DE8', '#FFF7FA'] });
+      const styles = getComputedStyle(document.documentElement);
+      const c1 = styles.getPropertyValue('--accent-primary').trim() || '#FF477E';
+      const c2 = styles.getPropertyValue('--accent-secondary').trim() || '#8D4DE8';
+      const c3 = styles.getPropertyValue('--text-primary').trim() || '#FFF7FA';
+      confetti({ particleCount: 70, spread: 65, origin: { y: 0.6 }, colors: [c1, c2, c3] });
       onToast('success', `Connected with ${invitation.creatorName}!`);
     } catch (error) {
       const msg = error instanceof Error ? error.message : 'Unable to connect with code.';
@@ -242,13 +246,13 @@ export const CoupleConnectScreen: React.FC<{
   // Waiting Screen when Couple exists and status === 'waiting'
   if (couple && couple.status === 'waiting') {
     return (
-      <div className="min-h-dvh bg-gradient-to-b from-[#101022] via-[#16112B] to-[#211638] text-[#FFF7FA] flex flex-col justify-between p-5 sm:p-8">
+      <div className="min-h-dvh bg-gradient-to-b from-theme-bg via-theme-bg-mid to-theme-bg-end text-theme-text flex flex-col justify-between p-5 sm:p-8">
         <div className="max-w-md w-full mx-auto flex items-center justify-between pt-safe">
           <FalxLogo size="sm" />
           <button
             type="button"
             onClick={() => signOut(auth)}
-            className="min-h-[44px] px-3 rounded-xl text-xs font-medium text-[#AAA6B7] hover:text-[#FFF7FA] inline-flex items-center gap-1.5"
+            className="min-h-[44px] px-3 rounded-xl text-xs font-medium text-theme-muted hover:text-theme-text inline-flex items-center gap-1.5"
           >
             <LogOut className="w-4 h-4" />
             Sign out
@@ -256,21 +260,21 @@ export const CoupleConnectScreen: React.FC<{
         </div>
 
         <div className="max-w-md w-full mx-auto my-auto py-6">
-          <div className="rounded-3xl bg-[#191430]/90 border border-white/10 p-6 sm:p-8 text-center shadow-2xl">
-            <div className="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-[#FF477E]/25 to-[#8D4DE8]/25 border border-[#FF477E]/30 flex items-center justify-center">
-              <Heart className="w-8 h-8 text-[#FF477E] animate-pulse" />
+          <div className="rounded-3xl bg-theme-card/90 border border-white/10 p-6 sm:p-8 text-center shadow-2xl">
+            <div className="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-theme-accent/25 to-theme-accent2/25 border border-theme-accent/30 flex items-center justify-center">
+              <Heart className="w-8 h-8 text-theme-accent animate-pulse" />
             </div>
 
-            <h1 className="mt-5 font-display text-2xl font-semibold text-[#FFF7FA]">
+            <h1 className="mt-5 font-display text-2xl font-semibold text-theme-text">
               Waiting for Your Partner
             </h1>
-            <p className="mt-2 text-sm text-[#AAA6B7] leading-relaxed">
+            <p className="mt-2 text-sm text-theme-muted leading-relaxed">
               Share this private 6-character code with your partner. Your dashboard unlocks automatically the moment they join.
             </p>
 
-            <div className="mt-6 rounded-2xl bg-[#101022] border border-[#FF477E]/30 py-5 px-4">
-              <p className="text-xs text-[#AAA6B7] mb-1.5">Your Couple Code</p>
-              <div className="font-mono text-3xl sm:text-4xl font-bold tracking-[0.26em] text-[#FFF7FA] tabular-nums">
+            <div className="mt-6 rounded-2xl bg-theme-bg border border-theme-accent/30 py-5 px-4">
+              <p className="text-xs text-theme-muted mb-1.5">Your Couple Code</p>
+              <div className="font-mono text-3xl sm:text-4xl font-bold tracking-[0.26em] text-theme-text tabular-nums">
                 {couple.inviteCode}
               </div>
             </div>
@@ -279,16 +283,16 @@ export const CoupleConnectScreen: React.FC<{
               <button
                 type="button"
                 onClick={() => handleCopyCode(couple.inviteCode)}
-                className="min-h-[48px] rounded-2xl border border-white/15 bg-white/5 text-sm font-medium text-[#FFF7FA] inline-flex items-center justify-center gap-2 hover:bg-white/10"
+                className="min-h-[48px] rounded-2xl border border-white/15 bg-white/5 text-sm font-medium text-theme-text inline-flex items-center justify-center gap-2 hover:bg-white/10"
               >
-                {copied ? <Check className="w-4 h-4 text-[#FF477E]" /> : <Copy className="w-4 h-4" />}
+                {copied ? <Check className="w-4 h-4 text-theme-accent" /> : <Copy className="w-4 h-4" />}
                 <span>{copied ? 'Copied' : 'Copy Code'}</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => handleShareCode(couple.inviteCode)}
-                className="min-h-[48px] rounded-2xl bg-gradient-to-r from-[#FF477E] to-[#8D4DE8] text-sm font-semibold text-[#FFF7FA] inline-flex items-center justify-center gap-2 hover:opacity-95"
+                className="min-h-[48px] rounded-2xl bg-gradient-to-r from-theme-accent to-theme-accent2 text-sm font-semibold text-white inline-flex items-center justify-center gap-2 hover:opacity-95"
               >
                 <Share2 className="w-4 h-4" />
                 <span>Share Invite</span>
@@ -301,21 +305,21 @@ export const CoupleConnectScreen: React.FC<{
                   src={profile.photoURL}
                   alt={profile.displayName}
                   referrerPolicy="no-referrer"
-                  className="w-10 h-10 rounded-full object-cover border border-[#FF477E]/50"
+                  className="w-10 h-10 rounded-full object-cover border border-theme-accent/50"
                 />
-                <div className="h-0.5 w-8 bg-gradient-to-r from-[#FF477E] to-[#8D4DE8]/30 rounded-full" />
-                <div className="w-10 h-10 rounded-full border border-dashed border-white/25 flex items-center justify-center text-[#AAA6B7]">
+                <div className="h-0.5 w-8 bg-gradient-to-r from-theme-accent to-theme-accent2/30 rounded-full" />
+                <div className="w-10 h-10 rounded-full border border-dashed border-white/25 flex items-center justify-center text-theme-muted">
                   <UserPlus className="w-4 h-4" />
                 </div>
               </div>
-              <p className="text-xs text-[#AAA6B7]">
+              <p className="text-xs text-theme-muted">
                 Connected: 1 of 2 partners ({profile.displayName})
               </p>
 
               <button
                 type="button"
                 onClick={() => setConfirmCancelOpen(true)}
-                className="mt-1 text-xs font-medium text-[#AAA6B7] hover:text-[#FF477E] py-2"
+                className="mt-1 text-xs font-medium text-theme-muted hover:text-theme-accent py-2"
               >
                 Have a code from your partner instead? Switch
               </button>
@@ -339,13 +343,13 @@ export const CoupleConnectScreen: React.FC<{
 
   // Initial Pair / Create Couple Screen
   return (
-    <div className="min-h-dvh bg-gradient-to-b from-[#101022] via-[#16112B] to-[#211638] text-[#FFF7FA] flex flex-col justify-between p-5 sm:p-8">
+    <div className="min-h-dvh bg-gradient-to-b from-theme-bg via-theme-bg-mid to-theme-bg-end text-theme-text flex flex-col justify-between p-5 sm:p-8">
       <div className="max-w-md w-full mx-auto flex items-center justify-between pt-safe">
         <FalxLogo size="sm" />
         <button
           type="button"
           onClick={() => signOut(auth)}
-          className="min-h-[44px] px-3 rounded-xl text-xs font-medium text-[#AAA6B7] hover:text-[#FFF7FA] inline-flex items-center gap-1.5"
+          className="min-h-[44px] px-3 rounded-xl text-xs font-medium text-theme-muted hover:text-theme-text inline-flex items-center gap-1.5"
         >
           <LogOut className="w-4 h-4" />
           Sign out
@@ -353,7 +357,7 @@ export const CoupleConnectScreen: React.FC<{
       </div>
 
       <div className="max-w-md w-full mx-auto my-auto py-6">
-        <div className="rounded-3xl bg-[#191430]/90 border border-white/10 p-6 sm:p-8 shadow-2xl">
+        <div className="rounded-3xl bg-theme-card/90 border border-white/10 p-6 sm:p-8 shadow-2xl">
           <div className="flex items-center gap-3 mb-5">
             <img
               src={profile.photoURL}
@@ -362,27 +366,27 @@ export const CoupleConnectScreen: React.FC<{
               className="w-12 h-12 rounded-2xl object-cover border border-white/15"
             />
             <div>
-              <p className="text-xs text-[#AAA6B7]">Signed in as</p>
-              <p className="font-semibold text-[#FFF7FA]">{profile.displayName}</p>
+              <p className="text-xs text-theme-muted">Signed in as</p>
+              <p className="font-semibold text-theme-text">{profile.displayName}</p>
             </div>
           </div>
 
-          <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#FFF7FA]">
+          <h1 className="font-display text-2xl sm:text-3xl font-semibold text-theme-text">
             Connect With Your Partner
           </h1>
-          <p className="mt-1.5 text-sm text-[#AAA6B7] leading-relaxed">
+          <p className="mt-1.5 text-sm text-theme-muted leading-relaxed">
             FALEX is built strictly for two. Create a private space or enter your partner&apos;s 6-character code.
           </p>
 
           {/* Segmented control */}
-          <div className="mt-6 grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-[#101022]">
+          <div className="mt-6 grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-theme-bg">
             <button
               type="button"
               onClick={() => setActiveMode('create')}
               className={`min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
                 activeMode === 'create'
-                  ? 'bg-gradient-to-r from-[#FF477E] to-[#8D4DE8] text-[#FFF7FA] shadow-md'
-                  : 'text-[#AAA6B7] hover:text-[#FFF7FA]'
+                  ? 'bg-gradient-to-r from-theme-accent to-theme-accent2 text-white shadow-md'
+                  : 'text-theme-muted hover:text-theme-text'
               }`}
             >
               Create Space
@@ -392,8 +396,8 @@ export const CoupleConnectScreen: React.FC<{
               onClick={() => setActiveMode('join')}
               className={`min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
                 activeMode === 'join'
-                  ? 'bg-gradient-to-r from-[#FF477E] to-[#8D4DE8] text-[#FFF7FA] shadow-md'
-                  : 'text-[#AAA6B7] hover:text-[#FFF7FA]'
+                  ? 'bg-gradient-to-r from-theme-accent to-theme-accent2 text-white shadow-md'
+                  : 'text-theme-muted hover:text-theme-text'
               }`}
             >
               Enter Code
@@ -402,10 +406,10 @@ export const CoupleConnectScreen: React.FC<{
 
           {activeMode === 'create' ? (
             <div className="mt-6">
-              <div className="rounded-2xl bg-[#101022]/80 border border-white/10 p-5 text-center">
-                <Sparkles className="w-7 h-7 text-[#FF477E] mx-auto mb-2.5" />
-                <h2 className="font-semibold text-base text-[#FFF7FA]">Start a Private Couple Space</h2>
-                <p className="mt-1.5 text-xs text-[#AAA6B7] leading-relaxed">
+              <div className="rounded-2xl bg-theme-bg/80 border border-white/10 p-5 text-center">
+                <Sparkles className="w-7 h-7 text-theme-accent mx-auto mb-2.5" />
+                <h2 className="font-semibold text-base text-theme-text">Start a Private Couple Space</h2>
+                <p className="mt-1.5 text-xs text-theme-muted leading-relaxed">
                   You will receive a unique 6-character code to send to your partner. Once they enter it, everything syncs live.
                 </p>
               </div>
@@ -413,7 +417,7 @@ export const CoupleConnectScreen: React.FC<{
                 type="button"
                 disabled={loading}
                 onClick={handleCreateCouple}
-                className="mt-5 w-full min-h-[50px] rounded-2xl bg-gradient-to-r from-[#FF477E] to-[#8D4DE8] text-sm font-semibold text-[#FFF7FA] shadow-lg shadow-[#FF477E]/25 inline-flex items-center justify-center gap-2 hover:opacity-95 disabled:opacity-60"
+                className="mt-5 w-full min-h-[50px] rounded-2xl bg-gradient-to-r from-theme-accent to-theme-accent2 text-sm font-semibold text-white shadow-lg shadow-theme-accent/25 inline-flex items-center justify-center gap-2 hover:opacity-95 disabled:opacity-60"
               >
                 <Heart className="w-4 h-4" />
                 <span>{loading ? 'Creating Space...' : 'Generate Partner Code'}</span>
@@ -422,11 +426,11 @@ export const CoupleConnectScreen: React.FC<{
           ) : (
             <form onSubmit={handleJoinCouple} className="mt-6 space-y-4">
               <div>
-                <label htmlFor="partner-code-input" className="block text-xs font-medium text-[#AAA6B7] mb-2">
+                <label htmlFor="partner-code-input" className="block text-xs font-medium text-theme-muted mb-2">
                   Partner&apos;s 6-character code
                 </label>
                 <div className="relative">
-                  <Link2 className="w-4 h-4 text-[#AAA6B7] absolute left-4 top-1/2 -translate-y-1/2" />
+                  <Link2 className="w-4 h-4 text-theme-muted absolute left-4 top-1/2 -translate-y-1/2" />
                   <input
                     id="partner-code-input"
                     type="text"
@@ -434,14 +438,14 @@ export const CoupleConnectScreen: React.FC<{
                     value={joinCode}
                     onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
                     placeholder="E.g. K9M4PX"
-                    className="w-full min-h-[52px] pl-11 pr-4 rounded-2xl bg-[#101022] border border-white/15 font-mono text-lg tracking-[0.24em] uppercase text-[#FFF7FA] placeholder:tracking-normal placeholder:font-sans placeholder:text-sm placeholder:text-[#AAA6B7]/50 focus:outline-none focus:border-[#FF477E]"
+                    className="w-full min-h-[52px] pl-11 pr-4 rounded-2xl bg-theme-bg border border-white/15 font-mono text-lg tracking-[0.24em] uppercase text-theme-text placeholder:tracking-normal placeholder:font-sans placeholder:text-sm placeholder:text-theme-muted/50 focus:outline-none focus:border-theme-accent"
                   />
                 </div>
               </div>
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full min-h-[50px] rounded-2xl bg-gradient-to-r from-[#FF477E] to-[#8D4DE8] text-sm font-semibold text-[#FFF7FA] shadow-lg shadow-[#FF477E]/25 inline-flex items-center justify-center gap-2 hover:opacity-95 disabled:opacity-60"
+                className="w-full min-h-[50px] rounded-2xl bg-gradient-to-r from-theme-accent to-theme-accent2 text-sm font-semibold text-white shadow-lg shadow-theme-accent/25 inline-flex items-center justify-center gap-2 hover:opacity-95 disabled:opacity-60"
               >
                 <UserPlus className="w-4 h-4" />
                 <span>{loading ? 'Connecting...' : 'Connect With Partner'}</span>

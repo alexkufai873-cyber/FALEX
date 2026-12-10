@@ -51,34 +51,98 @@ export const CallModal: React.FC<{
   const pcRef = useRef<RTCPeerConnection | null>(null);
   const localStreamRef = useRef<MediaStream | null>(null);
   const remoteStreamRef = useRef<MediaStream | null>(null);
+  const hasEndedRef = useRef(false);
+  const hasAnsweredRef = useRef(false);
+  const queuedRemoteIceRef = useRef<RTCIceCandidateInit[]>([]);
+  const addedIceCountRef = useRef(0);
+  const durationRef = useRef(0);
+
+  const handleCleanUp = () => {
+    callSounds.stopRingtone();
+    if (localStreamRef.current) {
+      localStreamRef.current.getTracks().forEach((t) => t.stop());
+      localStreamRef.current = null;
+    }
+    if (remoteAudioRef.current) {
+      remoteAudioRef.current.srcObject = null;
+    }
+    remoteStreamRef.current = null;
+    if (pcRef.current) {
+      pcRef.current.onicecandidate = null;
+      pcRef.current.ontrack = null;
+      pcRef.current.close();
+      pcRef.current = null;
+    }
+  };
+
+  const flushRemoteIce = async (pc: RTCPeerConnection) => {
+    if (!pc.remoteDescription || queuedRemoteIceRef.current.length === 0) return;
+    const toAdd = queuedRemoteIceRef.current.splice(0, queuedRemoteIceRef.current.length);
+    for (const c of toAdd) {
+      await pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
+    }
+  };
+
+  const answerOfferIfNeeded = async (pc: RTCPeerConnection, offerJson?: string) => {
+    if (isCaller || hasAnsweredRef.current || !offerJson) return;
+    try {
+      hasAnsweredRef.current = true;
+      const offerDesc = new RTCSessionDescription(JSON.parse(offerJson));
+      await pc.setRemoteDescription(offerDesc);
+      await flushRemoteIce(pc);
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      await updateDoc(doc(db, 'calls', call.id), {
+        answer: JSON.stringify(answer),
+        status: 'accepted',
+        startedAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    } catch (e) {
+      hasAnsweredRef.current = false;
+      console.error('Error answering WebRTC offer', e);
+    }
+  };
 
   // Firestore Call document listener
   useEffect(() => {
     const unsub = onSnapshot(doc(db, 'calls', call.id), async (snap) => {
+      if (hasEndedRef.current) return;
       if (!snap.exists()) {
-        handleEndCall(false);
+        hasEndedRef.current = true;
+        handleCleanUp();
+        onClose();
         return;
       }
       const data = snap.data() as CoupleCall;
       setCallStatus(data.status);
 
       if (data.status === 'declined') {
+        hasEndedRef.current = true;
         callSounds.stopRingtone();
         callSounds.playEndChime();
         onToast('info', `${partnerName} declined the call.`);
         handleCleanUp();
         onClose();
-      } else if (data.status === 'ended') {
+        return;
+      }
+
+      if (data.status === 'ended') {
+        hasEndedRef.current = true;
         callSounds.stopRingtone();
         callSounds.playEndChime();
         onToast('info', 'Call ended.');
         handleCleanUp();
         onClose();
-      } else if (data.status === 'accepted' && isCaller && data.answer && pcRef.current) {
+        return;
+      }
+
+      if (data.status === 'accepted' && isCaller && data.answer && pcRef.current) {
         try {
           if (pcRef.current.signalingState === 'have-local-offer') {
             const answerDesc = new RTCSessionDescription(JSON.parse(data.answer));
             await pcRef.current.setRemoteDescription(answerDesc);
+            await flushRemoteIce(pcRef.current);
             callSounds.stopRingtone();
             callSounds.playConnectChime();
           }
@@ -87,20 +151,28 @@ export const CallModal: React.FC<{
         }
       }
 
-      // Handle ICE candidates
-      if (pcRef.current && pcRef.current.remoteDescription) {
-        const iceData = isCaller ? data.receiverIce : data.callerIce;
-        if (iceData) {
-          try {
-            const candidates = JSON.parse(iceData);
-            if (Array.isArray(candidates)) {
-              for (const c of candidates) {
+      if (!isCaller && data.offer && pcRef.current && !hasAnsweredRef.current) {
+        await answerOfferIfNeeded(pcRef.current, data.offer);
+      }
+
+      // Handle ICE candidates (queue until remoteDescription is ready)
+      const iceData = isCaller ? data.receiverIce : data.callerIce;
+      if (iceData) {
+        try {
+          const candidates = JSON.parse(iceData);
+          if (Array.isArray(candidates) && candidates.length > addedIceCountRef.current) {
+            const fresh = candidates.slice(addedIceCountRef.current);
+            addedIceCountRef.current = candidates.length;
+            if (pcRef.current && pcRef.current.remoteDescription) {
+              for (const c of fresh) {
                 await pcRef.current.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
               }
+            } else {
+              queuedRemoteIceRef.current.push(...fresh);
             }
-          } catch {
-            // Ignore ICE parsing errors
           }
+        } catch {
+          // Ignore ICE parsing errors
         }
       }
     });
@@ -113,7 +185,11 @@ export const CallModal: React.FC<{
     let timer: number | null = null;
     if (callStatus === 'accepted') {
       timer = window.setInterval(() => {
-        setDuration((prev) => prev + 1);
+        setDuration((prev) => {
+          const next = prev + 1;
+          durationRef.current = next;
+          return next;
+        });
       }, 1000);
     }
     return () => {
@@ -146,7 +222,10 @@ export const CallModal: React.FC<{
         onToast('info', 'Microphone permission needed for audio calling.');
       }
 
-      if (!isMounted) return;
+      if (!isMounted) {
+        stream?.getTracks().forEach((t) => t.stop());
+        return;
+      }
 
       if (stream) {
         localStreamRef.current = stream;
@@ -171,14 +250,15 @@ export const CallModal: React.FC<{
 
       // Handle remote audio tracks
       pc.ontrack = (event) => {
-        event.streams[0].getTracks().forEach((track) => {
+        event.streams[0]?.getTracks().forEach((track) => {
           remoteStream.addTrack(track);
         });
+        remoteAudioRef.current?.play().catch(() => {});
       };
 
       // Collect local ICE candidates
       pc.onicecandidate = async (event) => {
-        if (event.candidate) {
+        if (event.candidate && !hasEndedRef.current) {
           pendingCandidates.push(event.candidate.toJSON());
           const field = isCaller ? 'callerIce' : 'receiverIce';
           try {
@@ -206,22 +286,9 @@ export const CallModal: React.FC<{
         }
       }
 
-      // If Receiver: Handle Offer & Create Answer
+      // If Receiver: Handle Offer if already present
       if (!isCaller && call.offer) {
-        try {
-          const offerDesc = new RTCSessionDescription(JSON.parse(call.offer));
-          await pc.setRemoteDescription(offerDesc);
-          const answer = await pc.createAnswer();
-          await pc.setLocalDescription(answer);
-          await updateDoc(doc(db, 'calls', call.id), {
-            answer: JSON.stringify(answer),
-            status: 'accepted',
-            startedAt: serverTimestamp(),
-            updatedAt: serverTimestamp(),
-          });
-        } catch (e) {
-          console.error('Error answering WebRTC offer', e);
-        }
+        await answerOfferIfNeeded(pc, call.offer);
       }
     }
 
@@ -233,34 +300,27 @@ export const CallModal: React.FC<{
     };
   }, []);
 
-  const handleCleanUp = () => {
-    callSounds.stopRingtone();
-    if (localStreamRef.current) {
-      localStreamRef.current.getTracks().forEach((t) => t.stop());
-      localStreamRef.current = null;
-    }
-    if (pcRef.current) {
-      pcRef.current.close();
-      pcRef.current = null;
-    }
-  };
-
   const handleEndCall = async (notifyPartner = true) => {
+    if (hasEndedRef.current) return;
+    hasEndedRef.current = true;
+
     triggerHaptic(18, profile.hapticsEnabled);
     callSounds.stopRingtone();
     callSounds.playEndChime();
+
+    const finalDuration = durationRef.current;
 
     if (notifyPartner) {
       try {
         await updateDoc(doc(db, 'calls', call.id), {
           status: 'ended',
           endedAt: serverTimestamp(),
-          duration,
+          duration: finalDuration,
           updatedAt: serverTimestamp(),
         });
 
         // Add a WhatsApp-style audio call summary card to the messages collection
-        const durationText = duration > 0 ? ` (${formatDuration(duration)})` : ' (No answer)';
+        const durationText = finalDuration > 0 ? ` (${formatDuration(finalDuration)})` : ' (No answer)';
         const msgId = `msg_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
         await setDoc(doc(db, 'messages', msgId), {
           id: msgId,
@@ -298,7 +358,7 @@ export const CallModal: React.FC<{
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#0B0914] text-[#FFF7FA] flex flex-col justify-between overflow-hidden select-none animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 bg-theme-deep text-theme-text flex flex-col justify-between overflow-hidden select-none animate-in fade-in duration-200">
       {/* Hidden audio element for remote stream audio */}
       <audio ref={remoteAudioRef} autoPlay playsInline />
 
@@ -307,10 +367,10 @@ export const CallModal: React.FC<{
         <div className="flex items-center gap-2.5">
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
           <div>
-            <h2 className="font-display font-semibold text-sm sm:text-base text-[#FFF7FA] drop-shadow">
+            <h2 className="font-display font-semibold text-sm sm:text-base text-theme-text drop-shadow">
               {partnerName}
             </h2>
-            <p className="text-xs text-[#AAA6B7] drop-shadow">
+            <p className="text-xs text-theme-muted drop-shadow">
               {callStatus === 'ringing'
                 ? isCaller
                   ? 'Calling...'
@@ -320,7 +380,7 @@ export const CallModal: React.FC<{
           </div>
         </div>
 
-        <div className="px-3 py-1 rounded-full bg-[#FF477E]/20 border border-[#FF477E]/30 text-xs font-mono font-medium tracking-wider text-[#FF477E]">
+        <div className="px-3 py-1 rounded-full bg-theme-accent/20 border border-theme-accent/30 text-xs font-mono font-medium tracking-wider text-theme-accent">
           AUDIO CALL
         </div>
       </div>
@@ -328,25 +388,25 @@ export const CallModal: React.FC<{
       {/* Main Audio Call View */}
       <div className="relative flex-1 flex flex-col items-center justify-center p-6 text-center overflow-hidden">
         <div className="relative mb-6">
-          <div className="absolute -inset-6 rounded-full bg-gradient-to-tr from-[#FF477E]/30 to-[#8D4DE8]/30 blur-2xl animate-pulse" />
+          <div className="absolute -inset-6 rounded-full bg-gradient-to-tr from-theme-accent/30 to-theme-accent2/30 blur-2xl animate-pulse" />
           <img
             src={partnerPhoto || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300'}
             alt={partnerName}
             referrerPolicy="no-referrer"
-            className="w-32 h-32 sm:w-44 sm:h-44 rounded-full object-cover border-4 border-[#FF477E]/80 relative z-10 shadow-2xl"
+            className="w-32 h-32 sm:w-44 sm:h-44 rounded-full object-cover border-4 border-theme-accent/80 relative z-10 shadow-2xl"
           />
           {callStatus === 'ringing' && (
-            <div className="absolute -bottom-2 -right-2 bg-[#FF477E] text-white p-2.5 rounded-full shadow-lg z-20 animate-bounce">
+            <div className="absolute -bottom-2 -right-2 bg-theme-accent text-white p-2.5 rounded-full shadow-lg z-20 animate-bounce">
               <Heart className="w-5 h-5 fill-current" />
             </div>
           )}
           <div className="absolute inset-0 rounded-full border border-white/20 animate-ping opacity-30 pointer-events-none" />
         </div>
 
-        <h3 className="font-display text-2xl sm:text-3xl font-semibold text-[#FFF7FA] drop-shadow">
+        <h3 className="font-display text-2xl sm:text-3xl font-semibold text-theme-text drop-shadow">
           {partnerName}
         </h3>
-        <p className="mt-2 text-sm text-[#AAA6B7]">
+        <p className="mt-2 text-sm text-theme-muted">
           {callStatus === 'ringing' ? (isCaller ? 'Ringing partner...' : 'Connecting...') : formatDuration(duration)}
         </p>
 
@@ -356,7 +416,7 @@ export const CallModal: React.FC<{
             <span
               key={idx}
               style={{ height: `${height}px` }}
-              className={`w-1 rounded-full bg-gradient-to-t from-[#FF477E] to-[#8D4DE8] ${
+              className={`w-1 rounded-full bg-gradient-to-t from-theme-accent to-theme-accent2 ${
                 callStatus === 'accepted' ? 'animate-pulse' : 'opacity-40'
               }`}
             />

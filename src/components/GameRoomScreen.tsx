@@ -96,11 +96,15 @@ export const GameRoomScreen: React.FC<{
   useEffect(() => {
     if (room?.status === 'completed' && !celebrated) {
       setCelebrated(true);
+      const styles = getComputedStyle(document.documentElement);
+      const c1 = styles.getPropertyValue('--accent-primary').trim() || '#FF477E';
+      const c2 = styles.getPropertyValue('--accent-secondary').trim() || '#8D4DE8';
+      const c3 = styles.getPropertyValue('--text-primary').trim() || '#FFF7FA';
       confetti({
         particleCount: 80,
         spread: 70,
         origin: { y: 0.6 },
-        colors: ['#FF477E', '#8D4DE8', '#FFF7FA'],
+        colors: [c1, c2, c3],
       });
     }
   }, [room?.status, celebrated]);
@@ -117,12 +121,12 @@ export const GameRoomScreen: React.FC<{
         <button
           type="button"
           onClick={onBack}
-          className="min-h-[44px] inline-flex items-center gap-2 text-sm text-[#AAA6B7] hover:text-[#FFF7FA]"
+          className="min-h-[44px] inline-flex items-center gap-2 text-sm text-theme-muted hover:text-theme-text"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Games
         </button>
-        <div className="rounded-3xl bg-[#1A1530] border border-white/10 p-8 animate-pulse h-64" />
+        <div className="rounded-3xl bg-theme-card border border-white/10 p-8 animate-pulse h-64" />
       </div>
     );
   }
@@ -381,57 +385,57 @@ export const GameRoomScreen: React.FC<{
         <button
           type="button"
           onClick={onBack}
-          className="min-h-[44px] inline-flex items-center gap-2 text-sm text-[#AAA6B7] hover:text-[#FFF7FA]"
+          className="min-h-[44px] inline-flex items-center gap-2 text-sm text-theme-muted hover:text-theme-text"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Games
         </button>
 
-        <div className="max-w-lg mx-auto rounded-3xl bg-gradient-to-b from-[#211638] to-[#17122B] border border-white/10 p-6 sm:p-8 text-center shadow-2xl">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#FF477E]">
+        <div className="max-w-lg mx-auto rounded-3xl bg-gradient-to-b from-theme-elevated to-theme-card border border-white/10 p-6 sm:p-8 text-center shadow-2xl">
+          <p className="text-xs font-semibold uppercase tracking-widest text-theme-accent">
             {isReady ? 'GAME READY' : 'GAME INVITATION'}
           </p>
-          <h1 className="mt-2 font-display text-2xl sm:text-3xl font-semibold text-[#FFF7FA]">
+          <h1 className="mt-2 font-display text-2xl sm:text-3xl font-semibold text-theme-text">
             {gameDef.title}
           </h1>
-          <p className="mt-1.5 text-sm text-[#AAA6B7]">{gameDef.subtitle}</p>
+          <p className="mt-1.5 text-sm text-theme-muted">{gameDef.subtitle}</p>
 
           {/* Room Code Card */}
-          <div className="mt-6 rounded-2xl bg-[#101022] border border-[#FF477E]/30 py-5 px-4">
-            <p className="text-xs text-[#AAA6B7]">Game Room Code</p>
-            <div className="mt-1 font-mono text-3xl font-bold tracking-[0.28em] text-[#FFF7FA] tabular-nums">
+          <div className="mt-6 rounded-2xl bg-theme-bg border border-theme-accent/30 py-5 px-4">
+            <p className="text-xs text-theme-muted">Game Room Code</p>
+            <div className="mt-1 font-mono text-3xl font-bold tracking-[0.28em] text-theme-text tabular-nums">
               {room.roomCode}
             </div>
           </div>
 
           {/* Partner Join Status */}
-          <div className="mt-5 rounded-2xl bg-[#101022]/60 border border-white/10 p-4 flex items-center justify-between gap-3">
+          <div className="mt-5 rounded-2xl bg-theme-bg/60 border border-white/10 p-4 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <img
                 src={myPhoto}
                 alt={myName}
                 referrerPolicy="no-referrer"
-                className="w-10 h-10 rounded-full object-cover border border-[#FF477E]"
+                className="w-10 h-10 rounded-full object-cover border border-theme-accent"
               />
-              <Heart className="w-4 h-4 text-[#FF477E]" />
+              <Heart className="w-4 h-4 text-theme-accent" />
               {isReady ? (
                 <img
                   src={partnerPhoto}
                   alt={partnerName}
                   referrerPolicy="no-referrer"
-                  className="w-10 h-10 rounded-full object-cover border border-[#8D4DE8]"
+                  className="w-10 h-10 rounded-full object-cover border border-theme-accent2"
                 />
               ) : (
-                <div className="w-10 h-10 rounded-full border border-dashed border-white/25 flex items-center justify-center text-xs text-[#AAA6B7]">
+                <div className="w-10 h-10 rounded-full border border-dashed border-white/25 flex items-center justify-center text-xs text-theme-muted">
                   ?
                 </div>
               )}
             </div>
             <div className="text-right">
-              <div className="text-xs font-semibold text-[#FFF7FA]">
+              <div className="text-xs font-semibold text-theme-text">
                 {isReady ? 'Partner joined!' : 'Waiting for your partner'}
               </div>
-              <div className="text-[11px] text-[#AAA6B7]">
+              <div className="text-[11px] text-theme-muted">
                 {isReady ? `${partnerName} is in the room` : 'Send invite or share room code'}
               </div>
             </div>
@@ -443,7 +447,7 @@ export const GameRoomScreen: React.FC<{
                 <button
                   type="button"
                   onClick={handleSendInviteNotification}
-                  className="w-full min-h-[50px] rounded-2xl bg-gradient-to-r from-[#FF477E] to-[#8D4DE8] text-sm font-semibold text-[#FFF7FA] shadow-lg shadow-[#FF477E]/25 inline-flex items-center justify-center gap-2 hover:opacity-95"
+                  className="w-full min-h-[50px] rounded-2xl bg-gradient-to-r from-theme-accent to-theme-accent2 text-sm font-semibold text-white shadow-lg shadow-theme-accent/25 inline-flex items-center justify-center gap-2 hover:opacity-95"
                 >
                   <Send className="w-4 h-4" />
                   <span>{inviteSent ? 'Invite Sent — Send Again' : 'SEND INVITE'}</span>
@@ -452,15 +456,15 @@ export const GameRoomScreen: React.FC<{
                   <button
                     type="button"
                     onClick={handleCopyCode}
-                    className="min-h-[46px] rounded-2xl border border-white/15 bg-white/5 text-sm font-medium text-[#FFF7FA] inline-flex items-center justify-center gap-2"
+                    className="min-h-[46px] rounded-2xl border border-white/15 bg-white/5 text-sm font-medium text-theme-text inline-flex items-center justify-center gap-2"
                   >
-                    {copied ? <Check className="w-4 h-4 text-[#FF477E]" /> : <Copy className="w-4 h-4" />}
+                    {copied ? <Check className="w-4 h-4 text-theme-accent" /> : <Copy className="w-4 h-4" />}
                     <span>{copied ? 'Copied' : 'Copy Code'}</span>
                   </button>
                   <button
                     type="button"
                     onClick={handleShareInvite}
-                    className="min-h-[46px] rounded-2xl border border-white/15 bg-white/5 text-sm font-medium text-[#FFF7FA] inline-flex items-center justify-center gap-2"
+                    className="min-h-[46px] rounded-2xl border border-white/15 bg-white/5 text-sm font-medium text-theme-text inline-flex items-center justify-center gap-2"
                   >
                     <Share2 className="w-4 h-4" />
                     <span>Share Invite</span>
@@ -471,7 +475,7 @@ export const GameRoomScreen: React.FC<{
               <button
                 type="button"
                 onClick={handleGuestJoinRoom}
-                className="mt-6 w-full min-h-[50px] rounded-2xl bg-gradient-to-r from-[#FF477E] to-[#8D4DE8] text-sm font-semibold text-[#FFF7FA] inline-flex items-center justify-center gap-2"
+                className="mt-6 w-full min-h-[50px] rounded-2xl bg-gradient-to-r from-theme-accent to-theme-accent2 text-sm font-semibold text-white inline-flex items-center justify-center gap-2"
               >
                 <UserCheck className="w-4 h-4" />
                 <span>Join Game Room</span>
@@ -481,13 +485,13 @@ export const GameRoomScreen: React.FC<{
             <button
               type="button"
               onClick={handleStartGame}
-              className="mt-6 w-full min-h-[52px] rounded-2xl bg-gradient-to-r from-[#FF477E] to-[#8D4DE8] text-base font-semibold text-[#FFF7FA] shadow-lg shadow-[#FF477E]/25 inline-flex items-center justify-center gap-2 hover:opacity-95"
+              className="mt-6 w-full min-h-[52px] rounded-2xl bg-gradient-to-r from-theme-accent to-theme-accent2 text-base font-semibold text-white shadow-lg shadow-theme-accent/25 inline-flex items-center justify-center gap-2 hover:opacity-95"
             >
               <Sparkles className="w-5 h-5" />
               <span>Start Game</span>
             </button>
           ) : (
-            <div className="mt-6 rounded-2xl bg-white/5 border border-white/10 py-3.5 px-4 text-sm text-[#AAA6B7]">
+            <div className="mt-6 rounded-2xl bg-white/5 border border-white/10 py-3.5 px-4 text-sm text-theme-muted">
               Waiting for {partnerName} to tap Start Game...
             </div>
           )}
@@ -511,60 +515,60 @@ export const GameRoomScreen: React.FC<{
         <button
           type="button"
           onClick={onBack}
-          className="min-h-[44px] inline-flex items-center gap-2 text-sm text-[#AAA6B7] hover:text-[#FFF7FA]"
+          className="min-h-[44px] inline-flex items-center gap-2 text-sm text-theme-muted hover:text-theme-text"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Games
         </button>
 
-        <div className="rounded-3xl bg-gradient-to-br from-[#211638] to-[#17122B] border border-[#FF477E]/35 p-6 sm:p-8 text-center">
-          <div className="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-[#FF477E] to-[#8D4DE8] flex items-center justify-center">
-            <Trophy className="w-8 h-8 text-[#FFF7FA]" />
+        <div className="rounded-3xl bg-gradient-to-br from-theme-elevated to-theme-card border border-theme-accent/35 p-6 sm:p-8 text-center">
+          <div className="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-theme-accent to-theme-accent2 flex items-center justify-center">
+            <Trophy className="w-8 h-8 text-white" />
           </div>
-          <h1 className="mt-4 font-display text-2xl sm:text-3xl font-semibold text-[#FFF7FA]">
+          <h1 className="mt-4 font-display text-2xl sm:text-3xl font-semibold text-theme-text">
             {gameDef.title} Complete
           </h1>
           <div className="mt-5 grid grid-cols-3 gap-3 max-w-md mx-auto">
-            <div className="rounded-2xl bg-[#101022]/80 border border-white/10 p-3">
-              <div className="font-mono text-2xl font-bold text-[#FF477E] tabular-nums">
+            <div className="rounded-2xl bg-theme-bg/80 border border-white/10 p-3">
+              <div className="font-mono text-2xl font-bold text-theme-accent tabular-nums">
                 {compatibilityPct}%
               </div>
-              <div className="text-[11px] text-[#AAA6B7]">Sync Score</div>
+              <div className="text-[11px] text-theme-muted">Sync Score</div>
             </div>
-            <div className="rounded-2xl bg-[#101022]/80 border border-white/10 p-3">
-              <div className="font-mono text-2xl font-bold text-[#FFF7FA] tabular-nums">
+            <div className="rounded-2xl bg-theme-bg/80 border border-white/10 p-3">
+              <div className="font-mono text-2xl font-bold text-theme-text tabular-nums">
                 {room.matchedCount}/{room.totalQuestions}
               </div>
-              <div className="text-[11px] text-[#AAA6B7]">Matches</div>
+              <div className="text-[11px] text-theme-muted">Matches</div>
             </div>
-            <div className="rounded-2xl bg-[#101022]/80 border border-white/10 p-3">
-              <div className="font-mono text-2xl font-bold text-[#8D4DE8] tabular-nums">
+            <div className="rounded-2xl bg-theme-bg/80 border border-white/10 p-3">
+              <div className="font-mono text-2xl font-bold text-theme-accent2 tabular-nums">
                 {room.score}
               </div>
-              <div className="text-[11px] text-[#AAA6B7]">Points</div>
+              <div className="text-[11px] text-theme-muted">Points</div>
             </div>
           </div>
         </div>
 
         <div className="space-y-3">
-          <h2 className="text-sm font-semibold text-[#AAA6B7]">All Revealed Answers</h2>
+          <h2 className="text-sm font-semibold text-theme-muted">All Revealed Answers</h2>
           {room.questionIds.map((qId, idx) => {
             const qItem = promptPool.find((p) => p.id === qId);
             const mine = revealedList.find((a) => a.questionIndex === idx && a.authorId === profile.uid);
             const theirs = revealedList.find((a) => a.questionIndex === idx && a.authorId === partnerId);
             return (
-              <div key={qId} className="rounded-2xl bg-[#1A1530] border border-white/10 p-4 space-y-2.5">
-                <p className="text-xs font-medium text-[#FF477E]">
+              <div key={qId} className="rounded-2xl bg-theme-card border border-white/10 p-4 space-y-2.5">
+                <p className="text-xs font-medium text-theme-accent">
                   Round {idx + 1} · {qItem?.prompt || 'Prompt'}
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
-                  <div className="rounded-xl bg-[#101022]/70 p-3">
-                    <div className="text-[11px] text-[#AAA6B7] mb-1">{myName}</div>
-                    <div className="text-[#FFF7FA]">{mine?.answerText || '—'}</div>
+                  <div className="rounded-xl bg-theme-bg/70 p-3">
+                    <div className="text-[11px] text-theme-muted mb-1">{myName}</div>
+                    <div className="text-theme-text">{mine?.answerText || '—'}</div>
                   </div>
-                  <div className="rounded-xl bg-[#101022]/70 p-3">
-                    <div className="text-[11px] text-[#AAA6B7] mb-1">{partnerName}</div>
-                    <div className="text-[#FFF7FA]">{theirs?.answerText || '—'}</div>
+                  <div className="rounded-xl bg-theme-bg/70 p-3">
+                    <div className="text-[11px] text-theme-muted mb-1">{partnerName}</div>
+                    <div className="text-theme-text">{theirs?.answerText || '—'}</div>
                   </div>
                 </div>
               </div>
@@ -582,12 +586,12 @@ export const GameRoomScreen: React.FC<{
         <button
           type="button"
           onClick={onBack}
-          className="min-h-[44px] inline-flex items-center gap-2 text-sm text-[#AAA6B7] hover:text-[#FFF7FA]"
+          className="min-h-[44px] inline-flex items-center gap-2 text-sm text-theme-muted hover:text-theme-text"
         >
           <ArrowLeft className="w-4 h-4" />
           Exit Room
         </button>
-        <div className="text-xs font-mono text-[#AAA6B7] tabular-nums">
+        <div className="text-xs font-mono text-theme-muted tabular-nums">
           Round {room.currentQuestionIndex + 1} / {room.totalQuestions} · {room.score} pts
         </div>
       </div>
@@ -595,25 +599,25 @@ export const GameRoomScreen: React.FC<{
       {/* Progress Bar */}
       <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
         <div
-          className="h-full bg-gradient-to-r from-[#FF477E] to-[#8D4DE8] transition-all duration-300"
+          className="h-full bg-gradient-to-r from-theme-accent to-theme-accent2 transition-all duration-300"
           style={{ width: `${((room.currentQuestionIndex + 1) / room.totalQuestions) * 100}%` }}
         />
       </div>
 
       {/* Active Question Card */}
-      <div className="rounded-3xl bg-[#1A1530] border border-white/10 p-6 sm:p-8 shadow-2xl space-y-6">
+      <div className="rounded-3xl bg-theme-card border border-white/10 p-6 sm:p-8 shadow-2xl space-y-6">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#FF477E]">
+          <p className="text-xs font-semibold uppercase tracking-wider text-theme-accent">
             {gameDef.title}
           </p>
           {isGuessMyAnswer && (
-            <p className="mt-1 text-xs text-[#AAA6B7]">
+            <p className="mt-1 text-xs text-theme-muted">
               {amIAnswerer
                 ? `Your turn to answer honestly — ${partnerName} will try to guess it!`
                 : `Guess what ${partnerName} answered!`}
             </p>
           )}
-          <h2 className="mt-2 font-display text-xl sm:text-2xl font-semibold text-[#FFF7FA] leading-snug">
+          <h2 className="mt-2 font-display text-xl sm:text-2xl font-semibold text-theme-text leading-snug">
             {currentPrompt?.prompt}
           </h2>
         </div>
@@ -622,8 +626,8 @@ export const GameRoomScreen: React.FC<{
         {!myAnswer && (
           <div className="space-y-3">
             {partnerSubmittedWaiting && (
-              <div className="rounded-2xl bg-[#8D4DE8]/15 border border-[#8D4DE8]/35 px-4 py-3 text-xs text-[#FFF7FA] flex items-center gap-2.5">
-                <Lock className="w-4 h-4 text-[#8D4DE8] shrink-0" />
+              <div className="rounded-2xl bg-theme-accent2/15 border border-theme-accent2/35 px-4 py-3 text-xs text-theme-text flex items-center gap-2.5">
+                <Lock className="w-4 h-4 text-theme-accent2 shrink-0" />
                 <span>{partnerName} has locked in an answer. Submit yours to reveal both!</span>
               </div>
             )}
@@ -639,7 +643,7 @@ export const GameRoomScreen: React.FC<{
                       type="button"
                       disabled={submitting}
                       onClick={() => handleSubmitAnswer(opt)}
-                      className="min-h-[76px] p-4 rounded-2xl bg-[#101022]/85 border border-white/15 text-left text-sm sm:text-base font-semibold text-[#FFF7FA] hover:border-[#FF477E] hover:bg-[#211638] transition-all"
+                      className="min-h-[76px] p-4 rounded-2xl bg-theme-bg/85 border border-white/15 text-left text-sm sm:text-base font-semibold text-theme-text hover:border-theme-accent hover:bg-theme-elevated transition-all"
                     >
                       {opt}
                     </button>
@@ -658,7 +662,7 @@ export const GameRoomScreen: React.FC<{
                     type="button"
                     disabled={submitting}
                     onClick={() => handleSubmitAnswer(person.name)}
-                    className="min-h-[112px] p-4 rounded-2xl bg-[#101022]/85 border border-white/15 flex flex-col items-center justify-center gap-2.5 hover:border-[#FF477E] hover:bg-[#211638] transition-all"
+                    className="min-h-[112px] p-4 rounded-2xl bg-theme-bg/85 border border-white/15 flex flex-col items-center justify-center gap-2.5 hover:border-theme-accent hover:bg-theme-elevated transition-all"
                   >
                     <img
                       src={person.photo}
@@ -666,7 +670,7 @@ export const GameRoomScreen: React.FC<{
                       referrerPolicy="no-referrer"
                       className="w-12 h-12 rounded-full object-cover border border-white/20"
                     />
-                    <span className="text-sm font-semibold text-[#FFF7FA]">{person.name}</span>
+                    <span className="text-sm font-semibold text-theme-text">{person.name}</span>
                   </button>
                 ))}
               </div>
@@ -680,7 +684,7 @@ export const GameRoomScreen: React.FC<{
                     type="button"
                     disabled={submitting}
                     onClick={() => handleSubmitAnswer(opt)}
-                    className="w-full min-h-[52px] px-4 py-3 rounded-2xl bg-[#101022]/85 border border-white/15 text-left text-sm font-medium text-[#FFF7FA] hover:border-[#FF477E] hover:bg-[#211638] transition-all"
+                    className="w-full min-h-[52px] px-4 py-3 rounded-2xl bg-theme-bg/85 border border-white/15 text-left text-sm font-medium text-theme-text hover:border-theme-accent hover:bg-theme-elevated transition-all"
                   >
                     {opt}
                   </button>
@@ -696,13 +700,13 @@ export const GameRoomScreen: React.FC<{
                   value={draftText}
                   onChange={(e) => setDraftText(e.target.value)}
                   placeholder={currentPrompt?.placeholder || 'Write your answer...'}
-                  className="w-full p-4 rounded-2xl bg-[#101022] border border-white/15 text-sm text-[#FFF7FA] placeholder:text-[#AAA6B7]/55 focus:outline-none focus:border-[#FF477E]"
+                  className="w-full p-4 rounded-2xl bg-theme-bg border border-white/15 text-sm text-theme-text placeholder:text-theme-muted/55 focus:outline-none focus:border-theme-accent"
                 />
                 <button
                   type="button"
                   disabled={submitting}
                   onClick={() => handleSubmitAnswer(draftText)}
-                  className="w-full min-h-[48px] rounded-2xl bg-gradient-to-r from-[#FF477E] to-[#8D4DE8] text-sm font-semibold text-[#FFF7FA] hover:opacity-95 disabled:opacity-60"
+                  className="w-full min-h-[48px] rounded-2xl bg-gradient-to-r from-theme-accent to-theme-accent2 text-sm font-semibold text-white hover:opacity-95 disabled:opacity-60"
                 >
                   {submitting ? 'Locking Answer...' : 'Lock In Answer'}
                 </button>
@@ -713,15 +717,15 @@ export const GameRoomScreen: React.FC<{
 
         {/* Waiting for partner after user submitted */}
         {myAnswer && !bothSubmitted && (
-          <div className="rounded-2xl bg-[#101022]/80 border border-white/10 p-6 text-center space-y-3">
-            <div className="w-12 h-12 mx-auto rounded-full bg-[#FF477E]/15 flex items-center justify-center">
-              <Lock className="w-5 h-5 text-[#FF477E]" />
+          <div className="rounded-2xl bg-theme-bg/80 border border-white/10 p-6 text-center space-y-3">
+            <div className="w-12 h-12 mx-auto rounded-full bg-theme-accent/15 flex items-center justify-center">
+              <Lock className="w-5 h-5 text-theme-accent" />
             </div>
-            <p className="text-sm font-semibold text-[#FFF7FA]">Your answer is locked in</p>
-            <p className="text-xs text-[#AAA6B7]">
+            <p className="text-sm font-semibold text-theme-text">Your answer is locked in</p>
+            <p className="text-xs text-theme-muted">
               Waiting for {partnerName} to submit so both answers reveal together.
             </p>
-            <div className="mt-2 rounded-xl bg-white/5 px-4 py-2.5 text-xs text-[#FFF7FA]/85">
+            <div className="mt-2 rounded-xl bg-white/5 px-4 py-2.5 text-xs text-theme-text/85">
               You answered: &ldquo;{myAnswer.answerText}&rdquo;
             </div>
           </div>
@@ -737,7 +741,7 @@ export const GameRoomScreen: React.FC<{
               ].map((card) => (
                 <div
                   key={card.label}
-                  className="rounded-2xl bg-[#101022]/90 border border-[#FF477E]/30 p-4 flex flex-col justify-between gap-3"
+                  className="rounded-2xl bg-theme-bg/90 border border-theme-accent/30 p-4 flex flex-col justify-between gap-3"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
@@ -747,7 +751,7 @@ export const GameRoomScreen: React.FC<{
                         referrerPolicy="no-referrer"
                         className="w-7 h-7 rounded-full object-cover"
                       />
-                      <span className="text-xs font-semibold text-[#AAA6B7]">{card.label}</span>
+                      <span className="text-xs font-semibold text-theme-muted">{card.label}</span>
                     </div>
                     <button
                       type="button"
@@ -757,12 +761,12 @@ export const GameRoomScreen: React.FC<{
                     >
                       <Heart
                         className={`w-4 h-4 ${
-                          card.ans.isFavorite ? 'text-[#FF477E] fill-[#FF477E]' : 'text-[#AAA6B7]'
+                          card.ans.isFavorite ? 'text-theme-accent fill-theme-accent' : 'text-theme-muted'
                         }`}
                       />
                     </button>
                   </div>
-                  <p className="text-base font-medium text-[#FFF7FA] leading-relaxed">
+                  <p className="text-base font-medium text-theme-text leading-relaxed">
                     {card.ans.answerText}
                   </p>
                 </div>
@@ -771,13 +775,13 @@ export const GameRoomScreen: React.FC<{
 
             {/* Guess My Answer / Complete Sentence Point Award */}
             {isGuessMyAnswer && (
-              <div className="rounded-2xl bg-[#211638] border border-white/10 p-3.5 flex flex-wrap items-center justify-between gap-3">
-                <span className="text-xs text-[#AAA6B7]">Did the guess match?</span>
+              <div className="rounded-2xl bg-theme-elevated border border-white/10 p-3.5 flex flex-wrap items-center justify-between gap-3">
+                <span className="text-xs text-theme-muted">Did the guess match?</span>
                 <div className="flex gap-2">
                   <button
                     type="button"
                     onClick={() => handleConfirmMatchPoint(true)}
-                    className="min-h-[38px] px-3.5 rounded-xl bg-[#FF477E] text-xs font-semibold text-[#FFF7FA]"
+                    className="min-h-[38px] px-3.5 rounded-xl bg-theme-accent text-xs font-semibold text-white"
                   >
                     Yes! +15 pts
                   </button>
@@ -788,7 +792,7 @@ export const GameRoomScreen: React.FC<{
             <button
               type="button"
               onClick={handleAdvanceRound}
-              className="w-full min-h-[50px] rounded-2xl bg-gradient-to-r from-[#FF477E] to-[#8D4DE8] text-sm font-semibold text-[#FFF7FA] inline-flex items-center justify-center gap-2 hover:opacity-95"
+              className="w-full min-h-[50px] rounded-2xl bg-gradient-to-r from-theme-accent to-theme-accent2 text-sm font-semibold text-white inline-flex items-center justify-center gap-2 hover:opacity-95"
             >
               <span>
                 {room.currentQuestionIndex + 1 >= room.totalQuestions

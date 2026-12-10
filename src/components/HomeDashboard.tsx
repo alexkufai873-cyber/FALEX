@@ -145,11 +145,11 @@ export const HomeDashboard: React.FC<{
             type="button"
             onClick={() => onOpenSubView({ type: 'notifications' })}
             aria-label="Open notifications"
-            className="relative min-w-[44px] min-h-[44px] rounded-2xl bg-[#211638]/80 border border-white/10 flex items-center justify-center text-[#FFF7FA] hover:border-[#FF477E]/40 transition-colors"
+            className="relative min-w-[44px] min-h-[44px] rounded-2xl bg-theme-elevated/80 border border-white/10 flex items-center justify-center text-theme-text hover:border-theme-accent/40 transition-colors"
           >
             <Bell className="w-5 h-5" />
             {unreadNotifications > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#FF477E] text-[10px] font-bold text-[#FFF7FA] flex items-center justify-center tabular-nums">
+              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-theme-accent text-[10px] font-bold text-white flex items-center justify-center tabular-nums">
                 {unreadNotifications > 9 ? '9+' : unreadNotifications}
               </span>
             )}
@@ -159,7 +159,7 @@ export const HomeDashboard: React.FC<{
             type="button"
             onClick={() => onSelectTab('profile')}
             aria-label="Open profile and settings"
-            className="min-w-[44px] min-h-[44px] rounded-2xl bg-[#211638]/80 border border-white/10 flex items-center justify-center text-[#FFF7FA] hover:border-[#FF477E]/40 transition-colors"
+            className="min-w-[44px] min-h-[44px] rounded-2xl bg-theme-elevated/80 border border-white/10 flex items-center justify-center text-theme-text hover:border-theme-accent/40 transition-colors"
           >
             <Settings className="w-5 h-5" />
           </button>
@@ -168,7 +168,7 @@ export const HomeDashboard: React.FC<{
             type="button"
             onClick={() => onSelectTab('profile')}
             aria-label="Your profile"
-            className="w-11 h-11 rounded-2xl overflow-hidden border border-[#FF477E]/40 shrink-0"
+            className="w-11 h-11 rounded-2xl overflow-hidden border border-theme-accent/40 shrink-0"
           >
             <img
               src={myPhoto}
@@ -181,28 +181,28 @@ export const HomeDashboard: React.FC<{
       </header>
 
       {/* Main Couple Hero Section */}
-      <section className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-[#211638] via-[#1B1333] to-[#131026] border border-white/10 p-6 sm:p-8 shadow-2xl">
+      <section className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-theme-elevated via-theme-card to-theme-bg-end border border-white/10 p-6 sm:p-8 shadow-2xl">
         <div
-          className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-[#FF477E]/15 blur-3xl pointer-events-none"
+          className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-theme-accent/15 blur-3xl pointer-events-none"
           aria-hidden="true"
         />
         <div
-          className="absolute -bottom-24 -left-24 w-64 h-64 rounded-full bg-[#8D4DE8]/18 blur-3xl pointer-events-none"
+          className="absolute -bottom-24 -left-24 w-64 h-64 rounded-full bg-theme-accent2/18 blur-3xl pointer-events-none"
           aria-hidden="true"
         />
 
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           <div>
-            <p className="text-xs font-medium text-[#AAA6B7]">{connectedDateText}</p>
-            <h1 className="mt-1 font-display text-2xl sm:text-3xl font-semibold text-[#FFF7FA]">
+            <p className="text-xs font-medium text-theme-muted">{connectedDateText}</p>
+            <h1 className="mt-1 font-display text-2xl sm:text-3xl font-semibold text-theme-text">
               Welcome back, {firstName}
             </h1>
 
             {/* Daily romantic message */}
             {!editingMsg ? (
               <div className="mt-3 flex items-start gap-2.5 max-w-xl">
-                <Sparkles className="w-4 h-4 text-[#FF477E] shrink-0 mt-1" />
-                <p className="text-sm text-[#FFF7FA]/90 leading-relaxed">
+                <Sparkles className="w-4 h-4 text-theme-accent shrink-0 mt-1" />
+                <p className="text-sm text-theme-text/90 leading-relaxed">
                   &ldquo;{couple.dailyMessage || fallbackMessage}&rdquo;
                 </p>
                 <button
@@ -212,7 +212,7 @@ export const HomeDashboard: React.FC<{
                     setEditingMsg(true);
                   }}
                   aria-label="Edit daily romantic message"
-                  className="min-w-[36px] min-h-[36px] rounded-xl text-[#AAA6B7] hover:text-[#FF477E] flex items-center justify-center shrink-0"
+                  className="min-w-[36px] min-h-[36px] rounded-xl text-theme-muted hover:text-theme-accent flex items-center justify-center shrink-0"
                 >
                   <Edit3 className="w-3.5 h-3.5" />
                 </button>
@@ -225,20 +225,20 @@ export const HomeDashboard: React.FC<{
                   value={draftMsg}
                   onChange={(e) => setDraftMsg(e.target.value)}
                   placeholder="Write a sweet daily message..."
-                  className="flex-1 min-h-[42px] px-3.5 rounded-xl bg-[#101022]/85 border border-white/15 text-sm text-[#FFF7FA] focus:outline-none focus:border-[#FF477E]"
+                  className="flex-1 min-h-[42px] px-3.5 rounded-xl bg-theme-bg/85 border border-white/15 text-sm text-theme-text focus:outline-none focus:border-theme-accent"
                 />
                 <div className="flex gap-2">
                   <button
                     type="submit"
                     disabled={savingMsg}
-                    className="min-h-[42px] px-4 rounded-xl bg-gradient-to-r from-[#FF477E] to-[#8D4DE8] text-xs font-semibold text-[#FFF7FA]"
+                    className="min-h-[42px] px-4 rounded-xl bg-gradient-to-r from-theme-accent to-theme-accent2 text-xs font-semibold text-white"
                   >
                     Save
                   </button>
                   <button
                     type="button"
                     onClick={() => setEditingMsg(false)}
-                    className="min-h-[42px] px-3 rounded-xl bg-white/5 text-xs text-[#AAA6B7]"
+                    className="min-h-[42px] px-3 rounded-xl bg-white/5 text-xs text-theme-muted"
                   >
                     Cancel
                   </button>
@@ -248,33 +248,33 @@ export const HomeDashboard: React.FC<{
           </div>
 
           {/* Connected Profiles + Animated Heart Connector */}
-          <div className="flex items-center justify-center sm:justify-start gap-4 shrink-0 bg-[#101022]/45 border border-white/10 rounded-2xl px-5 py-4">
+          <div className="flex items-center justify-center sm:justify-start gap-4 shrink-0 bg-theme-bg/45 border border-white/10 rounded-2xl px-5 py-4">
             <div className="flex flex-col items-center gap-1.5">
               <img
                 src={myPhoto}
                 alt={myName}
                 referrerPolicy="no-referrer"
-                className="w-14 h-14 rounded-full object-cover border-2 border-[#FF477E]"
+                className="w-14 h-14 rounded-full object-cover border-2 border-theme-accent"
               />
-              <span className="text-xs font-medium text-[#FFF7FA] max-w-[76px] truncate">
+              <span className="text-xs font-medium text-theme-text max-w-[76px] truncate">
                 {myName.split(' ')[0]}
               </span>
             </div>
 
             <div className="flex flex-col items-center gap-1 px-1">
               <div className="flex items-center gap-1.5">
-                <span className="w-5 h-0.5 rounded-full bg-gradient-to-r from-[#FF477E] to-[#8D4DE8]" />
+                <span className="w-5 h-0.5 rounded-full bg-gradient-to-r from-theme-accent to-theme-accent2" />
                 <motion.div
                   animate={{ scale: [1, 1.18, 1] }}
                   transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-                  className="w-9 h-9 rounded-full bg-gradient-to-br from-[#FF477E] to-[#8D4DE8] flex items-center justify-center shadow-lg shadow-[#FF477E]/30"
+                  className="w-9 h-9 rounded-full bg-gradient-to-br from-theme-accent to-theme-accent2 flex items-center justify-center shadow-lg shadow-theme-accent/30"
                 >
-                  <Heart className="w-4 h-4 text-[#FFF7FA] fill-[#FFF7FA]" />
+                  <Heart className="w-4 h-4 text-white fill-white" />
                 </motion.div>
-                <span className="w-5 h-0.5 rounded-full bg-gradient-to-r from-[#8D4DE8] to-[#FF477E]" />
+                <span className="w-5 h-0.5 rounded-full bg-gradient-to-r from-theme-accent2 to-theme-accent" />
               </div>
               {daysTogether !== null && (
-                <span className="text-[11px] font-mono text-[#AAA6B7] tabular-nums">
+                <span className="text-[11px] font-mono text-theme-muted tabular-nums">
                   {daysTogether}d
                 </span>
               )}
@@ -285,9 +285,9 @@ export const HomeDashboard: React.FC<{
                 src={partnerPhoto}
                 alt={partnerName}
                 referrerPolicy="no-referrer"
-                className="w-14 h-14 rounded-full object-cover border-2 border-[#8D4DE8]"
+                className="w-14 h-14 rounded-full object-cover border-2 border-theme-accent2"
               />
-              <span className="text-xs font-medium text-[#FFF7FA] max-w-[76px] truncate">
+              <span className="text-xs font-medium text-theme-text max-w-[76px] truncate">
                 {partnerName.split(' ')[0]}
               </span>
             </div>
@@ -302,27 +302,27 @@ export const HomeDashboard: React.FC<{
           triggerHaptic(10, profile.hapticsEnabled);
           onOpenSubView({ type: 'love_notes' });
         }}
-        className="w-full rounded-2xl bg-[#1A1530] border border-white/10 px-5 py-4 flex items-center justify-between gap-4 text-left hover:border-[#FF477E]/45 transition-colors"
+        className="w-full rounded-2xl bg-theme-card border border-white/10 px-5 py-4 flex items-center justify-between gap-4 text-left hover:border-theme-accent/45 transition-colors"
       >
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#FF477E]/25 to-[#8D4DE8]/25 border border-[#FF477E]/30 flex items-center justify-center shrink-0">
-            <MessageCircleHeart className="w-5 h-5 text-[#FF477E]" />
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-theme-accent/25 to-theme-accent2/25 border border-theme-accent/30 flex items-center justify-center shrink-0">
+            <MessageCircleHeart className="w-5 h-5 text-theme-accent" />
           </div>
           <div>
-            <div className="text-sm font-semibold text-[#FFF7FA]">
+            <div className="text-sm font-semibold text-theme-text">
               Love Notes
               {unreadNotes > 0 && (
-                <span className="ml-2 text-xs font-medium text-[#FF477E] tabular-nums">
+                <span className="ml-2 text-xs font-medium text-theme-accent tabular-nums">
                   · {unreadNotes} unread
                 </span>
               )}
             </div>
-            <div className="text-xs text-[#AAA6B7]">
+            <div className="text-xs text-theme-muted">
               Send a private romantic note or surprise message to {partnerName.split(' ')[0]}
             </div>
           </div>
         </div>
-        <ChevronRight className="w-4 h-4 text-[#AAA6B7] shrink-0" />
+        <ChevronRight className="w-4 h-4 text-theme-muted shrink-0" />
       </button>
 
       {/* 6 Primary Dashboard Cards */}
@@ -340,17 +340,17 @@ export const HomeDashboard: React.FC<{
                 triggerHaptic(10, profile.hapticsEnabled);
                 card.action();
               }}
-              className="group rounded-3xl bg-[#1A1530]/90 border border-white/10 p-4 sm:p-5 text-left flex flex-col justify-between min-h-[148px] hover:border-[#FF477E]/45 hover:bg-[#211638] transition-colors"
+              className="group rounded-3xl bg-theme-card/90 border border-white/10 p-4 sm:p-5 text-left flex flex-col justify-between min-h-[148px] hover:border-theme-accent/45 hover:bg-theme-elevated transition-colors"
             >
               <div className="flex items-start justify-between">
                 <DashboardCardArt kind={card.kind} />
-                <ChevronRight className="w-4 h-4 text-[#AAA6B7]/60 group-hover:text-[#FF477E] transition-colors" />
+                <ChevronRight className="w-4 h-4 text-theme-muted/60 group-hover:text-theme-accent transition-colors" />
               </div>
               <div className="mt-4">
-                <h2 className="font-display text-base sm:text-lg font-semibold text-[#FFF7FA] leading-snug">
+                <h2 className="font-display text-base sm:text-lg font-semibold text-theme-text leading-snug">
                   {card.title}
                 </h2>
-                <p className="mt-1 text-xs text-[#AAA6B7] leading-relaxed">
+                <p className="mt-1 text-xs text-theme-muted leading-relaxed">
                   {card.subtitle}
                 </p>
               </div>

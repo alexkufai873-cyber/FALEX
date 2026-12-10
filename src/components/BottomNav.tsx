@@ -17,7 +17,7 @@ export const BottomNav: React.FC<{
   return (
     <nav
       aria-label="Primary navigation"
-      className="fixed bottom-0 left-0 right-0 z-40 bg-[var(--bg-card,#101022)]/92 backdrop-blur-md border-t border-white/10 pb-safe"
+      className="fixed bottom-0 left-0 right-0 z-40 bg-theme-card/92 backdrop-blur-md border-t border-white/10 pb-safe"
     >
       <div className="max-w-3xl mx-auto grid grid-cols-5 h-16 items-center">
         {TABS.map((tab) => {
@@ -30,12 +30,12 @@ export const BottomNav: React.FC<{
               onClick={() => onSelect(tab.id)}
               aria-current={active ? 'page' : undefined}
               className={`min-h-[48px] flex flex-col items-center justify-center gap-1 transition-colors relative ${
-                active ? 'text-[#FF477E]' : 'text-[#AAA6B7] hover:text-[#FFF7FA]'
+                active ? 'text-theme-accent' : 'text-theme-muted hover:text-theme-text'
               }`}
             >
               {active && (
                 <span
-                  className="absolute top-0 w-8 h-0.5 rounded-full bg-gradient-to-r from-[#FF477E] to-[#8D4DE8]"
+                  className="absolute top-0 w-8 h-0.5 rounded-full bg-gradient-to-r from-theme-accent to-theme-accent2"
                   aria-hidden="true"
                 />
               )}

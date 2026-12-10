@@ -102,17 +102,17 @@ export const LoveNotesScreen: React.FC<{
       <button
         type="button"
         onClick={onBack}
-        className="min-h-[44px] inline-flex items-center gap-2 text-sm text-[#AAA6B7] hover:text-[#FFF7FA]"
+        className="min-h-[44px] inline-flex items-center gap-2 text-sm text-theme-muted hover:text-theme-text"
       >
         <ArrowLeft className="w-4 h-4" />
         Back
       </button>
 
       <div>
-        <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#FFF7FA]">
+        <h1 className="font-display text-2xl sm:text-3xl font-semibold text-theme-text">
           Love Notes
         </h1>
-        <p className="mt-1 text-sm text-[#AAA6B7]">
+        <p className="mt-1 text-sm text-theme-muted">
           Leave romantic notes, appreciation messages, and sweet surprises for {partnerName}.
         </p>
       </div>
@@ -120,7 +120,7 @@ export const LoveNotesScreen: React.FC<{
       {/* Composer */}
       <form
         onSubmit={handleSendNote}
-        className="rounded-3xl bg-[#1A1530] border border-white/10 p-5 space-y-4"
+        className="rounded-3xl bg-theme-card border border-white/10 p-5 space-y-4"
       >
         <div className="flex items-center gap-2">
           {(['romantic', 'appreciation', 'surprise'] as const).map((cat) => (
@@ -130,8 +130,8 @@ export const LoveNotesScreen: React.FC<{
               onClick={() => setCategory(cat)}
               className={`min-h-[38px] px-3.5 rounded-xl text-xs font-medium capitalize transition-colors ${
                 category === cat
-                  ? 'bg-gradient-to-r from-[#FF477E] to-[#8D4DE8] text-[#FFF7FA]'
-                  : 'bg-[#101022] text-[#AAA6B7] hover:text-[#FFF7FA]'
+                  ? 'bg-gradient-to-r from-theme-accent to-theme-accent2 text-white'
+                  : 'bg-theme-bg text-theme-muted hover:text-theme-text'
               }`}
             >
               {cat}
@@ -146,13 +146,13 @@ export const LoveNotesScreen: React.FC<{
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder={`Write a ${category} note for ${partnerName}...`}
-          className="w-full p-4 rounded-2xl bg-[#101022] border border-white/10 text-sm text-[#FFF7FA] placeholder:text-[#AAA6B7]/50 focus:outline-none focus:border-[#FF477E]"
+          className="w-full p-4 rounded-2xl bg-theme-bg border border-white/10 text-sm text-theme-text placeholder:text-theme-muted/50 focus:outline-none focus:border-theme-accent"
         />
 
         <button
           type="submit"
           disabled={sending || !message.trim()}
-          className="w-full min-h-[48px] rounded-2xl bg-gradient-to-r from-[#FF477E] to-[#8D4DE8] text-sm font-semibold text-[#FFF7FA] inline-flex items-center justify-center gap-2 disabled:opacity-50"
+          className="w-full min-h-[48px] rounded-2xl bg-gradient-to-r from-theme-accent to-theme-accent2 text-sm font-semibold text-white inline-flex items-center justify-center gap-2 disabled:opacity-50"
         >
           <Send className="w-4 h-4" />
           <span>{sending ? 'Sending...' : 'Send Love Note'}</span>
@@ -162,10 +162,10 @@ export const LoveNotesScreen: React.FC<{
       {/* Notes Feed */}
       <div className="space-y-3">
         {notes.length === 0 ? (
-          <div className="rounded-3xl bg-[#1A1530] border border-white/10 p-8 text-center">
-            <MessageCircleHeart className="w-10 h-10 text-[#FF477E]/65 mx-auto mb-3" />
-            <p className="text-sm font-semibold text-[#FFF7FA]">No love notes yet</p>
-            <p className="mt-1 text-xs text-[#AAA6B7]">
+          <div className="rounded-3xl bg-theme-card border border-white/10 p-8 text-center">
+            <MessageCircleHeart className="w-10 h-10 text-theme-accent/65 mx-auto mb-3" />
+            <p className="text-sm font-semibold text-theme-text">No love notes yet</p>
+            <p className="mt-1 text-xs text-theme-muted">
               Send the first note above to surprise {partnerName}.
             </p>
           </div>
@@ -177,15 +177,15 @@ export const LoveNotesScreen: React.FC<{
                 key={note.id}
                 className={`rounded-3xl p-5 border ${
                   mine
-                    ? 'bg-gradient-to-br from-[#211638] to-[#1A1530] border-[#FF477E]/30'
-                    : 'bg-[#1A1530] border-[#8D4DE8]/35'
+                    ? 'bg-gradient-to-br from-theme-elevated to-theme-card border-theme-accent/30'
+                    : 'bg-theme-card border-theme-accent2/35'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <div className="text-xs text-[#AAA6B7]">
-                    <span className="font-semibold text-[#FFF7FA]">{note.authorName}</span>
+                  <div className="text-xs text-theme-muted">
+                    <span className="font-semibold text-theme-text">{note.authorName}</span>
                     <span aria-hidden="true"> · </span>
-                    <span className="capitalize text-[#FF477E]">{note.category}</span>
+                    <span className="capitalize text-theme-accent">{note.category}</span>
                     {note.createdAt && (
                       <>
                         <span aria-hidden="true"> · </span>
@@ -203,12 +203,12 @@ export const LoveNotesScreen: React.FC<{
                   >
                     <Heart
                       className={`w-4 h-4 ${
-                        note.isFavorite ? 'text-[#FF477E] fill-[#FF477E]' : 'text-[#AAA6B7]'
+                        note.isFavorite ? 'text-theme-accent fill-theme-accent' : 'text-theme-muted'
                       }`}
                     />
                   </button>
                 </div>
-                <p className="mt-2.5 text-sm sm:text-base text-[#FFF7FA] leading-relaxed whitespace-pre-wrap">
+                <p className="mt-2.5 text-sm sm:text-base text-theme-text leading-relaxed whitespace-pre-wrap">
                   {note.message}
                 </p>
               </div>

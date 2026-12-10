@@ -124,6 +124,8 @@ export interface ChatMessage {
   audioDuration?: number;
   status?: 'sent' | 'delivered' | 'read';
   isFavorite: boolean;
+  isEdited?: boolean;
+  editedAt?: Timestamp;
   createdAt?: Timestamp;
   updatedAt?: Timestamp;
 }

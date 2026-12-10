@@ -21,10 +21,10 @@ import { ConfirmModal } from './Toast';
 
 const THEMES: { id: ThemeName; label: string; swatch: string }[] = [
   { id: 'midnight', label: 'Midnight Navy', swatch: 'bg-[#101022]' },
-  { id: 'rose', label: 'Romantic Rose', swatch: 'bg-[#FF2A6D]' },
+  { id: 'rose', label: 'Romantic Rose', swatch: 'bg-[#FF2E79]' },
   { id: 'violet', label: 'Velvet Violet', swatch: 'bg-[#9B5DE5]' },
-  { id: 'emerald', label: 'Emerald Romance', swatch: 'bg-[#00F5D4]' },
-  { id: 'sunset', label: 'Sunset Gold', swatch: 'bg-[#FFB703]' },
+  { id: 'emerald', label: 'Emerald Romance', swatch: 'bg-[#10B981]' },
+  { id: 'sunset', label: 'Sunset Gold', swatch: 'bg-[#F97316]' },
 ];
 
 const FONTS: { id: FontFamily; label: string; previewClass: string }[] = [
@@ -212,10 +212,10 @@ export const ProfileSettingsScreen: React.FC<{
   return (
     <div className="space-y-6 pt-safe pb-12">
       <div>
-        <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#FFF7FA]">
+        <h1 className="font-display text-2xl sm:text-3xl font-semibold text-theme-text">
           Profile &amp; Settings
         </h1>
-        <p className="mt-1 text-sm text-[#AAA6B7]">
+        <p className="mt-1 text-sm text-theme-muted">
           Customize your profile, themes, typography, and couple preferences.
         </p>
       </div>
@@ -229,14 +229,14 @@ export const ProfileSettingsScreen: React.FC<{
           e.preventDefault();
           saveProfileUpdates(displayName, photoURL);
         }}
-        className="rounded-3xl bg-[#1A1530] border border-white/10 p-5 sm:p-6 space-y-4 shadow-xl"
+        className="rounded-3xl bg-theme-card border border-white/10 p-5 sm:p-6 space-y-4 shadow-xl"
       >
         <div className="flex items-center gap-4">
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
             disabled={uploadingPhoto}
-            className="relative w-20 h-20 rounded-3xl overflow-hidden border-2 border-[#FF477E]/60 shrink-0 group shadow-lg"
+            className="relative w-20 h-20 rounded-3xl overflow-hidden border-2 border-theme-accent/60 shrink-0 group shadow-lg"
             aria-label="Change profile picture"
           >
             <img
@@ -246,16 +246,16 @@ export const ProfileSettingsScreen: React.FC<{
               className="w-full h-full object-cover"
             />
             <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-              <Camera className="w-5 h-5 text-[#FFF7FA]" />
+              <Camera className="w-5 h-5 text-theme-text" />
             </div>
           </button>
           <div>
-            <h2 className="font-semibold text-base text-[#FFF7FA]">{profile.displayName}</h2>
-            <p className="text-xs text-[#AAA6B7]">{profile.email}</p>
+            <h2 className="font-semibold text-base text-theme-text">{profile.displayName}</h2>
+            <p className="text-xs text-theme-muted">{profile.email}</p>
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
-              className="mt-1.5 text-xs font-medium text-[#FF477E] hover:underline"
+              className="mt-1.5 text-xs font-medium text-theme-accent hover:underline"
             >
               {uploadingPhoto ? 'Uploading photo...' : 'Change profile picture'}
             </button>
@@ -270,21 +270,21 @@ export const ProfileSettingsScreen: React.FC<{
         </div>
 
         <div>
-          <label className="block text-xs text-[#AAA6B7] mb-1">Display name</label>
+          <label className="block text-xs text-theme-muted mb-1">Display name</label>
           <input
             type="text"
             maxLength={80}
             required
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
-            className="w-full min-h-[46px] px-4 rounded-2xl bg-[#101022] border border-white/10 text-sm text-[#FFF7FA] focus:outline-none focus:border-[#FF477E]"
+            className="w-full min-h-[46px] px-4 rounded-2xl bg-theme-bg border border-white/10 text-sm text-theme-text focus:outline-none focus:border-theme-accent"
           />
         </div>
 
         <button
           type="submit"
           disabled={savingProfile}
-          className="min-h-[46px] px-5 rounded-2xl bg-gradient-to-r from-[#FF477E] to-[#8D4DE8] text-sm font-semibold text-[#FFF7FA] inline-flex items-center gap-2 hover:opacity-95 shadow-md"
+          className="min-h-[46px] px-5 rounded-2xl bg-gradient-to-r from-theme-accent to-theme-accent2 text-sm font-semibold text-white inline-flex items-center gap-2 hover:opacity-95 shadow-md"
         >
           <Save className="w-4 h-4" />
           <span>{savingProfile ? 'Saving...' : 'Save Profile'}</span>
@@ -292,12 +292,12 @@ export const ProfileSettingsScreen: React.FC<{
       </form>
 
       {/* Theme Settings */}
-      <div className="rounded-3xl bg-[#1A1530] border border-white/10 p-5 sm:p-6 space-y-3 shadow-xl">
-        <div className="flex items-center gap-2 text-sm font-semibold text-[#FFF7FA]">
-          <Palette className="w-4 h-4 text-[#8D4DE8]" />
+      <div className="rounded-3xl bg-theme-card border border-white/10 p-5 sm:p-6 space-y-3 shadow-xl">
+        <div className="flex items-center gap-2 text-sm font-semibold text-theme-text">
+          <Palette className="w-4 h-4 text-theme-accent2" />
           <span>Couple App Themes</span>
         </div>
-        <p className="text-xs text-[#AAA6B7]">Choose a custom color palette for your FALEX world.</p>
+        <p className="text-xs text-theme-muted">Choose a custom color palette for your FALEX world.</p>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-1">
           {THEMES.map((t) => (
             <button
@@ -306,8 +306,8 @@ export const ProfileSettingsScreen: React.FC<{
               onClick={() => handleThemeChange(t.id)}
               className={`min-h-[50px] px-3.5 rounded-2xl border flex items-center gap-2.5 text-xs font-medium transition-all ${
                 (profile.themeName || 'midnight') === t.id
-                  ? 'border-[#FF477E] bg-[#211638] text-[#FFF7FA] shadow-md ring-1 ring-[#FF477E]/50'
-                  : 'border-white/10 bg-[#101022]/70 text-[#AAA6B7] hover:border-white/20'
+                  ? 'border-theme-accent bg-theme-elevated text-theme-text shadow-md ring-1 ring-theme-accent/50'
+                  : 'border-white/10 bg-theme-bg/70 text-theme-muted hover:border-white/20'
               }`}
             >
               <span className={`w-4 h-4 rounded-full ${t.swatch} border border-white/20 shrink-0`} />
@@ -318,12 +318,12 @@ export const ProfileSettingsScreen: React.FC<{
       </div>
 
       {/* Font Typography Settings */}
-      <div className="rounded-3xl bg-[#1A1530] border border-white/10 p-5 sm:p-6 space-y-3 shadow-xl">
-        <div className="flex items-center gap-2 text-sm font-semibold text-[#FFF7FA]">
-          <Type className="w-4 h-4 text-[#FF477E]" />
+      <div className="rounded-3xl bg-theme-card border border-white/10 p-5 sm:p-6 space-y-3 shadow-xl">
+        <div className="flex items-center gap-2 text-sm font-semibold text-theme-text">
+          <Type className="w-4 h-4 text-theme-accent" />
           <span>App Typography &amp; Fonts</span>
         </div>
-        <p className="text-xs text-[#AAA6B7]">Select a font style to personalize your reading experience.</p>
+        <p className="text-xs text-theme-muted">Select a font style to personalize your reading experience.</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
           {FONTS.map((f) => (
             <button
@@ -332,13 +332,13 @@ export const ProfileSettingsScreen: React.FC<{
               onClick={() => handleFontChange(f.id)}
               className={`min-h-[52px] px-4 rounded-2xl border flex items-center justify-between text-xs font-medium transition-all ${
                 (profile.fontFamily || 'playfair') === f.id
-                  ? 'border-[#FF477E] bg-[#211638] text-[#FFF7FA] shadow-md ring-1 ring-[#FF477E]/50'
-                  : 'border-white/10 bg-[#101022]/70 text-[#AAA6B7] hover:border-white/20'
+                  ? 'border-theme-accent bg-theme-elevated text-theme-text shadow-md ring-1 ring-theme-accent/50'
+                  : 'border-white/10 bg-theme-bg/70 text-theme-muted hover:border-white/20'
               }`}
             >
               <span className={`text-sm ${f.previewClass}`}>{f.label}</span>
               {(profile.fontFamily || 'playfair') === f.id && (
-                <span className="w-2 h-2 rounded-full bg-[#FF477E]" />
+                <span className="w-2 h-2 rounded-full bg-theme-accent" />
               )}
             </button>
           ))}
@@ -346,9 +346,9 @@ export const ProfileSettingsScreen: React.FC<{
       </div>
 
       {/* Notification & Privacy Toggles */}
-      <div className="rounded-3xl bg-[#1A1530] border border-white/10 p-5 sm:p-6 space-y-4 shadow-xl">
-        <div className="flex items-center gap-2 text-sm font-semibold text-[#FFF7FA]">
-          <Bell className="w-4 h-4 text-[#FF477E]" />
+      <div className="rounded-3xl bg-theme-card border border-white/10 p-5 sm:p-6 space-y-4 shadow-xl">
+        <div className="flex items-center gap-2 text-sm font-semibold text-theme-text">
+          <Bell className="w-4 h-4 text-theme-accent" />
           <span>Notification &amp; Experience Settings</span>
         </div>
 
@@ -364,46 +364,47 @@ export const ProfileSettingsScreen: React.FC<{
             key={item.key}
             className="flex items-center justify-between gap-4 min-h-[44px] cursor-pointer"
           >
-            <span className="text-sm text-[#FFF7FA]/90">{item.label}</span>
+            <span className="text-sm text-theme-text/90">{item.label}</span>
             <input
               type="checkbox"
               checked={item.value}
               onChange={(e) => handleTogglePref(item.key, e.target.checked)}
-              className="w-5 h-5 accent-[#FF477E] shrink-0"
+              style={{ accentColor: 'var(--accent-primary)' }}
+              className="w-5 h-5 shrink-0"
             />
           </label>
         ))}
       </div>
 
       {/* Security & Account Actions */}
-      <div className="rounded-3xl bg-[#1A1530] border border-white/10 p-5 sm:p-6 space-y-3 shadow-xl">
-        <div className="flex items-center gap-2 text-sm font-semibold text-[#FFF7FA] mb-1">
-          <Shield className="w-4 h-4 text-[#FF477E]" />
+      <div className="rounded-3xl bg-theme-card border border-white/10 p-5 sm:p-6 space-y-3 shadow-xl">
+        <div className="flex items-center gap-2 text-sm font-semibold text-theme-text mb-1">
+          <Shield className="w-4 h-4 text-theme-accent" />
           <span>Account &amp; Couple Security</span>
         </div>
 
         <button
           type="button"
           onClick={handlePasswordReset}
-          className="w-full min-h-[48px] px-4 rounded-2xl bg-[#101022] border border-white/10 text-sm font-medium text-[#FFF7FA] flex items-center gap-3 hover:border-white/25"
+          className="w-full min-h-[48px] px-4 rounded-2xl bg-theme-bg border border-white/10 text-sm font-medium text-theme-text flex items-center gap-3 hover:border-white/25"
         >
-          <KeyRound className="w-4 h-4 text-[#8D4DE8]" />
+          <KeyRound className="w-4 h-4 text-theme-accent2" />
           <span>Send Password Reset Email</span>
         </button>
 
         <button
           type="button"
           onClick={() => signOut(auth)}
-          className="w-full min-h-[48px] px-4 rounded-2xl bg-[#101022] border border-white/10 text-sm font-medium text-[#FFF7FA] flex items-center gap-3 hover:border-white/25"
+          className="w-full min-h-[48px] px-4 rounded-2xl bg-theme-bg border border-white/10 text-sm font-medium text-theme-text flex items-center gap-3 hover:border-white/25"
         >
-          <LogOut className="w-4 h-4 text-[#AAA6B7]" />
+          <LogOut className="w-4 h-4 text-theme-muted" />
           <span>Log Out</span>
         </button>
 
         <button
           type="button"
           onClick={() => setConfirmDisconnect(true)}
-          className="w-full min-h-[48px] px-4 rounded-2xl bg-[#2A1424]/70 border border-[#FF477E]/30 text-sm font-medium text-[#FF477E] flex items-center gap-3 hover:bg-[#2A1424]"
+          className="w-full min-h-[48px] px-4 rounded-2xl bg-theme-danger-bg/70 border border-theme-accent/30 text-sm font-medium text-theme-accent flex items-center gap-3 hover:bg-theme-danger-bg"
         >
           <UserX className="w-4 h-4" />
           <span>Disconnect from {partnerName}</span>
@@ -412,7 +413,7 @@ export const ProfileSettingsScreen: React.FC<{
         <button
           type="button"
           onClick={() => setConfirmDelete(true)}
-          className="w-full min-h-[48px] px-4 rounded-2xl bg-[#2A1424]/70 border border-[#FF477E]/30 text-sm font-medium text-[#FF477E] flex items-center gap-3 hover:bg-[#2A1424]"
+          className="w-full min-h-[48px] px-4 rounded-2xl bg-theme-danger-bg/70 border border-theme-accent/30 text-sm font-medium text-theme-accent flex items-center gap-3 hover:bg-theme-danger-bg"
         >
           <Trash2 className="w-4 h-4" />
           <span>Delete Account</span>

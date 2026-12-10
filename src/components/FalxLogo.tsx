@@ -35,7 +35,7 @@ export const FalxLogo: React.FC<FalxLogoProps> = ({
     <div className={`inline-flex items-center gap-2.5 select-none ${className}`}>
       <div className={`relative flex items-center justify-center shrink-0 ${dims}`}>
         {animated && (
-          <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-[#FF477E]/30 to-[#8D4DE8]/30 blur-xl animate-pulse" />
+          <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-theme-accent/30 to-theme-accent2/30 blur-xl animate-pulse" />
         )}
         <svg
           viewBox="0 0 120 120"
@@ -45,12 +45,12 @@ export const FalxLogo: React.FC<FalxLogoProps> = ({
         >
           <defs>
             <linearGradient id="falexHeartPink" x1="18" y1="26" x2="72" y2="92" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#FF477E" />
-              <stop offset="100%" stopColor="#FF7BA5" />
+              <stop offset="0%" style={{ stopColor: 'var(--accent-primary, #FF477E)' }} />
+              <stop offset="100%" style={{ stopColor: 'var(--accent-secondary, #FF7BA5)' }} />
             </linearGradient>
             <linearGradient id="falexHeartPurple" x1="48" y1="34" x2="104" y2="100" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#8D4DE8" />
-              <stop offset="100%" stopColor="#FF477E" />
+              <stop offset="0%" style={{ stopColor: 'var(--accent-secondary, #8D4DE8)' }} />
+              <stop offset="100%" style={{ stopColor: 'var(--accent-primary, #FF477E)' }} />
             </linearGradient>
           </defs>
           <path
@@ -59,7 +59,7 @@ export const FalxLogo: React.FC<FalxLogoProps> = ({
             strokeWidth="7.5"
             strokeLinecap="round"
             strokeLinejoin="round"
-            fill="#FF477E"
+            style={{ fill: 'var(--accent-primary, #FF477E)' }}
             fillOpacity="0.14"
           />
           <path
@@ -68,14 +68,14 @@ export const FalxLogo: React.FC<FalxLogoProps> = ({
             strokeWidth="7.5"
             strokeLinecap="round"
             strokeLinejoin="round"
-            fill="#8D4DE8"
+            style={{ fill: 'var(--accent-secondary, #8D4DE8)' }}
             fillOpacity="0.18"
           />
         </svg>
       </div>
       {showWordmark && (
         <span
-          className={`font-display font-semibold text-[#FFF7FA] whitespace-nowrap shrink-0 ${textClass}`}
+          className={`font-display font-semibold text-theme-text whitespace-nowrap shrink-0 ${textClass}`}
         >
           FALEX
         </span>

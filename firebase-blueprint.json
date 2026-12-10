@@ -44,6 +44,16 @@
           "enum": ["pink", "violet", "rose"],
           "maxLength": 20
         },
+        "themeName": {
+          "type": "string",
+          "enum": ["midnight", "rose", "violet", "emerald", "sunset"],
+          "maxLength": 20
+        },
+        "fontFamily": {
+          "type": "string",
+          "enum": ["playfair", "inter", "jakarta", "lora", "cinzel"],
+          "maxLength": 20
+        },
         "hapticsEnabled": {
           "type": "boolean"
         },
@@ -852,6 +862,159 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Real-time private couple chat message supporting text, photos, voice notes, call logs, editing, and unsending.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "coupleId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "partnerIds": {
+          "type": "array"
+        },
+        "senderId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "senderPhoto": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 5000
+        },
+        "mediaUrl": {
+          "type": "string",
+          "maxLength": 1000000
+        },
+        "mediaType": {
+          "type": "string",
+          "enum": ["text", "image", "audio", "call"]
+        },
+        "audioDuration": {
+          "type": "number"
+        },
+        "isFavorite": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["sent", "delivered", "read"]
+        },
+        "isEdited": {
+          "type": "boolean"
+        },
+        "editedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "coupleId",
+        "partnerIds",
+        "senderId",
+        "senderName",
+        "senderPhoto",
+        "text",
+        "mediaUrl",
+        "isFavorite",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CoupleCall": {
+      "title": "CoupleCall",
+      "description": "WebRTC audio call signaling session between connected partners.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "coupleId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "partnerIds": {
+          "type": "array"
+        },
+        "callerId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "callerName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "callerPhoto": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "receiverId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "receiverName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "callType": {
+          "type": "string",
+          "enum": ["audio"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["ringing", "accepted", "declined", "ended", "missed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "coupleId",
+        "partnerIds",
+        "callerId",
+        "callerName",
+        "callerPhoto",
+        "receiverId",
+        "receiverName",
+        "callType",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -902,6 +1065,14 @@
     "/dailyChallenges/{challengeId}": {
       "schema": { "$ref": "#/entities/DailyChallenge" },
       "description": "Daily couple challenge progress per date."
+    },
+    "/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Private couple chat messages."
+    },
+    "/calls/{callId}": {
+      "schema": { "$ref": "#/entities/CoupleCall" },
+      "description": "WebRTC audio call signaling between partners."
     }
   }
 }

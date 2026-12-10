@@ -75,11 +75,15 @@ export const DailyChallengeScreen: React.FC<{
         });
 
         if (!iCompleted && nextList.length === 2) {
+          const styles = getComputedStyle(document.documentElement);
+          const c1 = styles.getPropertyValue('--accent-primary').trim() || '#FF477E';
+          const c2 = styles.getPropertyValue('--accent-secondary').trim() || '#8D4DE8';
+          const c3 = styles.getPropertyValue('--text-primary').trim() || '#FFF7FA';
           confetti({
             particleCount: 70,
             spread: 60,
             origin: { y: 0.6 },
-            colors: ['#FF477E', '#8D4DE8', '#FFF7FA'],
+            colors: [c1, c2, c3],
           });
           onToast('success', 'You both completed today’s challenge!');
         } else if (!iCompleted) {
@@ -112,28 +116,28 @@ export const DailyChallengeScreen: React.FC<{
       <button
         type="button"
         onClick={onBack}
-        className="min-h-[44px] inline-flex items-center gap-2 text-sm text-[#AAA6B7] hover:text-[#FFF7FA]"
+        className="min-h-[44px] inline-flex items-center gap-2 text-sm text-theme-muted hover:text-theme-text"
       >
         <ArrowLeft className="w-4 h-4" />
         Back
       </button>
 
-      <div className="rounded-3xl bg-gradient-to-br from-[#211638] to-[#17122B] border border-white/10 p-6 sm:p-8 space-y-6 shadow-2xl">
+      <div className="rounded-3xl bg-gradient-to-br from-theme-elevated to-theme-card border border-white/10 p-6 sm:p-8 space-y-6 shadow-2xl">
         <div className="flex items-center justify-between">
-          <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#FF477E]">
+          <div className="inline-flex items-center gap-2 text-xs font-semibold text-theme-accent">
             <Flame className="w-4 h-4" />
             <span>Today · {todayKey}</span>
           </div>
-          <span className="text-xs font-mono text-[#AAA6B7] tabular-nums">
+          <span className="text-xs font-mono text-theme-muted tabular-nums">
             {completedBy.length} / 2 completed
           </span>
         </div>
 
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#FFF7FA]">
+          <h1 className="font-display text-2xl sm:text-3xl font-semibold text-theme-text">
             {todayChallenge?.title || template.title}
           </h1>
-          <p className="mt-3 text-base text-[#AAA6B7] leading-relaxed">
+          <p className="mt-3 text-base text-theme-muted leading-relaxed">
             {todayChallenge?.description || template.description}
           </p>
         </div>
@@ -148,8 +152,8 @@ export const DailyChallengeScreen: React.FC<{
               key={p.name}
               className={`rounded-2xl p-4 border flex items-center gap-3 ${
                 p.done
-                  ? 'bg-[#FF477E]/12 border-[#FF477E]/40'
-                  : 'bg-[#101022]/70 border-white/10'
+                  ? 'bg-theme-accent/12 border-theme-accent/40'
+                  : 'bg-theme-bg/70 border-white/10'
               }`}
             >
               <img
@@ -159,8 +163,8 @@ export const DailyChallengeScreen: React.FC<{
                 className="w-10 h-10 rounded-full object-cover shrink-0"
               />
               <div className="min-w-0">
-                <div className="text-sm font-semibold text-[#FFF7FA] truncate">{p.name}</div>
-                <div className="text-xs text-[#AAA6B7]">
+                <div className="text-sm font-semibold text-theme-text truncate">{p.name}</div>
+                <div className="text-xs text-theme-muted">
                   {p.done ? 'Completed' : 'In progress'}
                 </div>
               </div>
@@ -173,13 +177,13 @@ export const DailyChallengeScreen: React.FC<{
           onClick={handleToggleComplete}
           className={`w-full min-h-[52px] rounded-2xl text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all ${
             bothCompleted
-              ? 'bg-[#211638] border border-[#FF477E]/50 text-[#FFF7FA]'
+              ? 'bg-theme-elevated border border-theme-accent/50 text-theme-text'
               : iCompleted
-                ? 'bg-white/10 text-[#FFF7FA] hover:bg-white/15'
-                : 'bg-gradient-to-r from-[#FF477E] to-[#8D4DE8] text-[#FFF7FA] shadow-lg shadow-[#FF477E]/25 hover:opacity-95'
+                ? 'bg-white/10 text-theme-text hover:bg-white/15'
+                : 'bg-gradient-to-r from-theme-accent to-theme-accent2 text-white shadow-lg shadow-theme-accent/25 hover:opacity-95'
           }`}
         >
-          {iCompleted ? <CheckCircle2 className="w-5 h-5 text-[#FF477E]" /> : <Sparkles className="w-5 h-5" />}
+          {iCompleted ? <CheckCircle2 className="w-5 h-5 text-theme-accent" /> : <Sparkles className="w-5 h-5" />}
           <span>
             {bothCompleted
               ? 'Completed Together Today!'

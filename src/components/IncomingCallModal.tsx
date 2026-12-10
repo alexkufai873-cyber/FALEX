@@ -18,7 +18,7 @@ export const IncomingCallModal: React.FC<{
     return () => {
       callSounds.stopRingtone();
     };
-  }, [profile.hapticsEnabled]);
+  }, [call.id, profile.hapticsEnabled]);
 
   const handleDecline = async () => {
     callSounds.stopRingtone();
@@ -53,25 +53,25 @@ export const IncomingCallModal: React.FC<{
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="w-full max-w-sm rounded-3xl bg-[#1A1530] border border-white/15 p-6 sm:p-8 text-center shadow-2xl space-y-6">
+      <div className="w-full max-w-sm rounded-3xl bg-theme-card border border-white/15 p-6 sm:p-8 text-center shadow-2xl space-y-6">
         <div className="relative mx-auto w-24 h-24">
-          <div className="absolute -inset-3 rounded-full bg-gradient-to-tr from-[#FF477E] to-[#8D4DE8] opacity-50 blur-lg animate-ping" />
+          <div className="absolute -inset-3 rounded-full bg-gradient-to-tr from-theme-accent to-theme-accent2 opacity-50 blur-lg animate-ping" />
           <img
             src={call.callerPhoto || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200'}
             alt={call.callerName}
             referrerPolicy="no-referrer"
-            className="w-24 h-24 rounded-full object-cover border-4 border-[#FF477E] relative z-10 shadow-xl"
+            className="w-24 h-24 rounded-full object-cover border-4 border-theme-accent relative z-10 shadow-xl"
           />
         </div>
 
         <div>
-          <span className="inline-block px-3 py-1 rounded-full bg-[#FF477E]/20 text-[#FF477E] border border-[#FF477E]/30 text-xs font-semibold tracking-wide uppercase mb-2">
+          <span className="inline-block px-3 py-1 rounded-full bg-theme-accent/20 text-theme-accent border border-theme-accent/30 text-xs font-semibold tracking-wide uppercase mb-2">
             Incoming FALEX Audio Call
           </span>
-          <h2 className="font-display text-2xl font-semibold text-[#FFF7FA]">
+          <h2 className="font-display text-2xl font-semibold text-theme-text">
             {call.callerName}
           </h2>
-          <p className="mt-1 text-xs text-[#AAA6B7]">
+          <p className="mt-1 text-xs text-theme-muted">
             Your partner is calling you...
           </p>
         </div>
@@ -87,7 +87,7 @@ export const IncomingCallModal: React.FC<{
             >
               <PhoneOff className="w-7 h-7" />
             </button>
-            <span className="text-xs text-[#AAA6B7]">Decline</span>
+            <span className="text-xs text-theme-muted">Decline</span>
           </div>
 
           {/* Accept Button */}

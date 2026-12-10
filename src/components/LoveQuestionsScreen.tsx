@@ -187,21 +187,21 @@ export const LoveQuestionsScreen: React.FC<{
         <button
           type="button"
           onClick={onBack}
-          className="min-h-[44px] inline-flex items-center gap-2 text-sm text-[#AAA6B7] hover:text-[#FFF7FA]"
+          className="min-h-[44px] inline-flex items-center gap-2 text-sm text-theme-muted hover:text-theme-text"
         >
           <ArrowLeft className="w-4 h-4" />
           Back
         </button>
-        <span className="text-xs text-[#AAA6B7] tabular-nums">
+        <span className="text-xs text-theme-muted tabular-nums">
           {filteredQuestions.length > 0 ? `${index + 1} / ${filteredQuestions.length}` : '0 / 0'}
         </span>
       </div>
 
       <div>
-        <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#FFF7FA]">
+        <h1 className="font-display text-2xl sm:text-3xl font-semibold text-theme-text">
           Love Questions
         </h1>
-        <p className="mt-1 text-sm text-[#AAA6B7]">
+        <p className="mt-1 text-sm text-theme-muted">
           One meaningful question at a time. Answers stay private until you both reply.
         </p>
       </div>
@@ -219,8 +219,8 @@ export const LoveQuestionsScreen: React.FC<{
             }}
             className={`min-h-[40px] px-3.5 rounded-xl text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
               selectedCategory === cat
-                ? 'bg-gradient-to-r from-[#FF477E] to-[#8D4DE8] text-[#FFF7FA]'
-                : 'bg-[#1A1530] border border-white/10 text-[#AAA6B7] hover:text-[#FFF7FA]'
+                ? 'bg-gradient-to-r from-theme-accent to-theme-accent2 text-white'
+                : 'bg-theme-card border border-white/10 text-theme-muted hover:text-theme-text'
             }`}
           >
             {cat}
@@ -229,17 +229,17 @@ export const LoveQuestionsScreen: React.FC<{
       </div>
 
       {!currentQuestion ? (
-        <div className="rounded-3xl bg-[#1A1530] border border-white/10 p-8 text-center">
-          <Heart className="w-10 h-10 text-[#FF477E]/60 mx-auto mb-3" />
-          <p className="text-sm font-medium text-[#FFF7FA]">No saved favourite questions yet.</p>
-          <p className="mt-1 text-xs text-[#AAA6B7]">
+        <div className="rounded-3xl bg-theme-card border border-white/10 p-8 text-center">
+          <Heart className="w-10 h-10 text-theme-accent/60 mx-auto mb-3" />
+          <p className="text-sm font-medium text-theme-text">No saved favourite questions yet.</p>
+          <p className="mt-1 text-xs text-theme-muted">
             Tap the heart icon on any question to keep it in your Favourites.
           </p>
         </div>
       ) : (
-        <div className="rounded-3xl bg-[#1A1530] border border-white/10 p-6 sm:p-8 space-y-5 shadow-2xl">
+        <div className="rounded-3xl bg-theme-card border border-white/10 p-6 sm:p-8 space-y-5 shadow-2xl">
           <div className="flex items-start justify-between gap-4">
-            <span className="text-xs font-medium text-[#FF477E]">{currentQuestion.category}</span>
+            <span className="text-xs font-medium text-theme-accent">{currentQuestion.category}</span>
             <button
               type="button"
               onClick={handleToggleFav}
@@ -247,12 +247,12 @@ export const LoveQuestionsScreen: React.FC<{
               className="min-w-[44px] min-h-[44px] rounded-2xl bg-white/5 flex items-center justify-center hover:bg-white/10"
             >
               <Heart
-                className={`w-5 h-5 ${isFav ? 'text-[#FF477E] fill-[#FF477E]' : 'text-[#AAA6B7]'}`}
+                className={`w-5 h-5 ${isFav ? 'text-theme-accent fill-theme-accent' : 'text-theme-muted'}`}
               />
             </button>
           </div>
 
-          <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#FFF7FA] leading-snug">
+          <h2 className="font-display text-xl sm:text-2xl font-semibold text-theme-text leading-snug">
             {currentQuestion.prompt}
           </h2>
 
@@ -264,34 +264,34 @@ export const LoveQuestionsScreen: React.FC<{
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 placeholder="Share your honest thoughts..."
-                className="w-full p-4 rounded-2xl bg-[#101022] border border-white/15 text-sm text-[#FFF7FA] placeholder:text-[#AAA6B7]/50 focus:outline-none focus:border-[#FF477E]"
+                className="w-full p-4 rounded-2xl bg-theme-bg border border-white/15 text-sm text-theme-text placeholder:text-theme-muted/50 focus:outline-none focus:border-theme-accent"
               />
               <button
                 type="submit"
                 disabled={submitting || !draft.trim()}
-                className="w-full min-h-[48px] rounded-2xl bg-gradient-to-r from-[#FF477E] to-[#8D4DE8] text-sm font-semibold text-[#FFF7FA] inline-flex items-center justify-center gap-2 disabled:opacity-50"
+                className="w-full min-h-[48px] rounded-2xl bg-gradient-to-r from-theme-accent to-theme-accent2 text-sm font-semibold text-white inline-flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 <Send className="w-4 h-4" />
                 <span>{submitting ? 'Saving...' : 'Submit Answer'}</span>
               </button>
             </form>
           ) : !bothRevealed ? (
-            <div className="rounded-2xl bg-[#101022]/80 border border-white/10 p-5 space-y-2">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#FF477E]">
+            <div className="rounded-2xl bg-theme-bg/80 border border-white/10 p-5 space-y-2">
+              <div className="flex items-center gap-2 text-xs font-semibold text-theme-accent">
                 <Lock className="w-4 h-4" />
                 <span>Waiting for {partnerName} to answer</span>
               </div>
-              <p className="text-sm text-[#FFF7FA]">{myAnswer.answerText}</p>
+              <p className="text-sm text-theme-text">{myAnswer.answerText}</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="rounded-2xl bg-[#101022]/85 border border-[#FF477E]/30 p-4">
-                <p className="text-xs font-semibold text-[#FF477E] mb-1.5">{myName}</p>
-                <p className="text-sm text-[#FFF7FA] leading-relaxed">{myAnswer.answerText}</p>
+              <div className="rounded-2xl bg-theme-bg/85 border border-theme-accent/30 p-4">
+                <p className="text-xs font-semibold text-theme-accent mb-1.5">{myName}</p>
+                <p className="text-sm text-theme-text leading-relaxed">{myAnswer.answerText}</p>
               </div>
-              <div className="rounded-2xl bg-[#101022]/85 border border-[#8D4DE8]/30 p-4">
-                <p className="text-xs font-semibold text-[#8D4DE8] mb-1.5">{partnerName}</p>
-                <p className="text-sm text-[#FFF7FA] leading-relaxed">{partnerAnswer?.answerText}</p>
+              <div className="rounded-2xl bg-theme-bg/85 border border-theme-accent2/30 p-4">
+                <p className="text-xs font-semibold text-theme-accent2 mb-1.5">{partnerName}</p>
+                <p className="text-sm text-theme-text leading-relaxed">{partnerAnswer?.answerText}</p>
               </div>
             </div>
           )}
@@ -305,7 +305,7 @@ export const LoveQuestionsScreen: React.FC<{
                 setIndex((i) => Math.max(0, i - 1));
                 setDraft('');
               }}
-              className="min-h-[44px] px-4 rounded-2xl border border-white/15 bg-white/5 text-sm font-medium text-[#FFF7FA] inline-flex items-center gap-1.5 disabled:opacity-40"
+              className="min-h-[44px] px-4 rounded-2xl border border-white/15 bg-white/5 text-sm font-medium text-theme-text inline-flex items-center gap-1.5 disabled:opacity-40"
             >
               <ChevronLeft className="w-4 h-4" />
               <span>Previous</span>
@@ -317,7 +317,7 @@ export const LoveQuestionsScreen: React.FC<{
                 setIndex((i) => Math.min(filteredQuestions.length - 1, i + 1));
                 setDraft('');
               }}
-              className="min-h-[44px] px-4 rounded-2xl border border-white/15 bg-white/5 text-sm font-medium text-[#FFF7FA] inline-flex items-center gap-1.5 disabled:opacity-40"
+              className="min-h-[44px] px-4 rounded-2xl border border-white/15 bg-white/5 text-sm font-medium text-theme-text inline-flex items-center gap-1.5 disabled:opacity-40"
             >
               <span>Next Question</span>
               <ChevronRight className="w-4 h-4" />

@@ -127,10 +127,10 @@ export const GamesHub: React.FC<{
   return (
     <div className="space-y-6 pb-12">
       <div className="pt-safe">
-        <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#FFF7FA]">
+        <h1 className="font-display text-2xl sm:text-3xl font-semibold text-theme-text">
           Let&apos;s Play
         </h1>
-        <p className="mt-1 text-sm text-[#AAA6B7]">
+        <p className="mt-1 text-sm text-theme-muted">
           Invite your partner into a private room and reveal your answers together in real time.
         </p>
       </div>
@@ -138,23 +138,23 @@ export const GamesHub: React.FC<{
       {/* Join by Room Code */}
       <form
         onSubmit={handleJoinByRoomCode}
-        className="rounded-3xl bg-[#1A1530] border border-white/10 p-4 sm:p-5 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center shadow-xl"
+        className="rounded-3xl bg-theme-card border border-white/10 p-4 sm:p-5 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center shadow-xl"
       >
         <div className="relative flex-1">
-          <Link2 className="w-4 h-4 text-[#AAA6B7] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Link2 className="w-4 h-4 text-theme-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             maxLength={6}
             value={joinCode}
             onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
             placeholder="Have a game room code? Enter 6 chars"
-            className="w-full min-h-[46px] pl-10 pr-4 rounded-2xl bg-[#101022] border border-white/10 font-mono text-sm tracking-widest uppercase text-[#FFF7FA] placeholder:font-sans placeholder:tracking-normal placeholder:normal-case placeholder:text-[#AAA6B7]/55 focus:outline-none focus:border-[#FF477E]"
+            className="w-full min-h-[46px] pl-10 pr-4 rounded-2xl bg-theme-bg border border-white/10 font-mono text-sm tracking-widest uppercase text-theme-text placeholder:font-sans placeholder:tracking-normal placeholder:normal-case placeholder:text-theme-muted/55 focus:outline-none focus:border-theme-accent"
           />
         </div>
         <button
           type="submit"
           disabled={joining}
-          className="min-h-[46px] px-5 rounded-2xl bg-gradient-to-r from-[#FF477E] to-[#8D4DE8] text-sm font-semibold text-[#FFF7FA] whitespace-nowrap hover:opacity-95 disabled:opacity-60 shadow-md"
+          className="min-h-[46px] px-5 rounded-2xl bg-gradient-to-r from-theme-accent to-theme-accent2 text-sm font-semibold text-white whitespace-nowrap hover:opacity-95 disabled:opacity-60 shadow-md"
         >
           {joining ? 'Joining...' : 'Join Room'}
         </button>
@@ -163,7 +163,7 @@ export const GamesHub: React.FC<{
       {/* Active Live Rooms */}
       {openRooms.length > 0 && (
         <section aria-label="Active game rooms" className="space-y-2.5">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-[#AAA6B7]">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-theme-muted">
             Live Rooms ({openRooms.length})
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -175,17 +175,17 @@ export const GamesHub: React.FC<{
                   onClick={() =>
                     onOpenSubView({ type: 'game_lobby', gameType: room.gameType, roomId: room.id })
                   }
-                  className="rounded-2xl bg-[#211638] border border-[#FF477E]/35 p-4 text-left flex items-center justify-between gap-3 hover:border-[#FF477E] transition-colors cursor-pointer shadow-md"
+                  className="rounded-2xl bg-theme-elevated border border-theme-accent/35 p-4 text-left flex items-center justify-between gap-3 hover:border-theme-accent transition-colors cursor-pointer shadow-md"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#FF477E] to-[#8D4DE8] flex items-center justify-center shrink-0">
-                      <Users className="w-5 h-5 text-[#FFF7FA]" />
+                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-theme-accent to-theme-accent2 flex items-center justify-center shrink-0">
+                      <Users className="w-5 h-5 text-white" />
                     </div>
                     <div className="min-w-0">
-                      <div className="text-sm font-semibold text-[#FFF7FA] truncate">
+                      <div className="text-sm font-semibold text-theme-text truncate">
                         {def?.title || 'Couple Game'}
                       </div>
-                      <div className="text-xs text-[#AAA6B7] font-mono tabular-nums">
+                      <div className="text-xs text-theme-muted font-mono tabular-nums">
                         Code {room.roomCode} · {room.status === 'waiting' ? 'Waiting' : room.status === 'ready' ? 'Game Ready' : `Round ${room.currentQuestionIndex + 1}/${room.totalQuestions}`}
                       </div>
                     </div>
@@ -194,13 +194,13 @@ export const GamesHub: React.FC<{
                     <button
                       type="button"
                       onClick={(e) => handleDeleteRoom(room.id, e)}
-                      className="p-2 rounded-xl text-[#AAA6B7] hover:text-rose-400 hover:bg-white/5 transition-colors"
+                      className="p-2 rounded-xl text-theme-muted hover:text-rose-400 hover:bg-white/5 transition-colors"
                       title="Delete game room"
                       aria-label="Delete game room"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
-                    <ArrowRight className="w-4 h-4 text-[#FF477E]" />
+                    <ArrowRight className="w-4 h-4 text-theme-accent" />
                   </div>
                 </div>
               );
@@ -214,23 +214,23 @@ export const GamesHub: React.FC<{
         {GAME_DEFINITIONS.map((game) => (
           <div
             key={game.type}
-            className="rounded-3xl bg-[#1A1530]/95 border border-white/10 p-5 flex flex-col justify-between hover:border-[#FF477E]/45 transition-colors shadow-xl"
+            className="rounded-3xl bg-theme-card/95 border border-white/10 p-5 flex flex-col justify-between hover:border-theme-accent/45 transition-colors shadow-xl"
           >
             <div>
               <div className="flex items-center justify-between gap-2">
                 <div
                   className={`w-11 h-11 rounded-2xl bg-gradient-to-br ${game.accent} flex items-center justify-center shadow-lg`}
                 >
-                  <Gamepad2 className="w-5 h-5 text-[#FFF7FA]" />
+                  <Gamepad2 className="w-5 h-5 text-white" />
                 </div>
-                <span className="text-xs text-[#AAA6B7] tabular-nums">
+                <span className="text-xs text-theme-muted tabular-nums">
                   {game.rounds} rounds
                 </span>
               </div>
-              <h2 className="mt-4 font-display text-lg font-semibold text-[#FFF7FA]">
+              <h2 className="mt-4 font-display text-lg font-semibold text-theme-text">
                 {game.title}
               </h2>
-              <p className="mt-1.5 text-xs text-[#AAA6B7] leading-relaxed">
+              <p className="mt-1.5 text-xs text-theme-muted leading-relaxed">
                 {game.subtitle}
               </p>
             </div>
@@ -239,7 +239,7 @@ export const GamesHub: React.FC<{
               type="button"
               disabled={creatingType === game.type}
               onClick={() => handleStartRoom(game.type)}
-              className="mt-5 w-full min-h-[46px] rounded-2xl bg-white/8 border border-white/10 text-sm font-semibold text-[#FFF7FA] inline-flex items-center justify-center gap-2 hover:bg-gradient-to-r hover:from-[#FF477E] hover:to-[#8D4DE8] hover:border-transparent transition-all disabled:opacity-60"
+              className="mt-5 w-full min-h-[46px] rounded-2xl bg-white/8 border border-white/10 text-sm font-semibold text-theme-text inline-flex items-center justify-center gap-2 hover:bg-gradient-to-r hover:from-theme-accent hover:to-theme-accent2 hover:text-white hover:border-transparent transition-all disabled:opacity-60"
             >
               <span>{creatingType === game.type ? 'Creating Room...' : 'Create Game Invite'}</span>
               <ArrowRight className="w-4 h-4" />
@@ -248,18 +248,18 @@ export const GamesHub: React.FC<{
         ))}
 
         {/* Game 7: Daily Couple Challenge Card */}
-        <div className="rounded-3xl bg-gradient-to-br from-[#211638] to-[#1A1530] border border-[#FF477E]/30 p-5 flex flex-col justify-between sm:col-span-2 lg:col-span-3 shadow-xl">
+        <div className="rounded-3xl bg-gradient-to-br from-theme-elevated to-theme-card border border-theme-accent/30 p-5 flex flex-col justify-between sm:col-span-2 lg:col-span-3 shadow-xl">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#FF477E] to-[#8D4DE8] flex items-center justify-center shrink-0 shadow-lg">
-                <Flame className="w-6 h-6 text-[#FFF7FA]" />
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-theme-accent to-theme-accent2 flex items-center justify-center shrink-0 shadow-lg">
+                <Flame className="w-6 h-6 text-white" />
               </div>
               <div>
-                <p className="text-xs font-medium text-[#FF477E]">Game 7 · Daily Activity</p>
-                <h2 className="font-display text-xl font-semibold text-[#FFF7FA]">
+                <p className="text-xs font-medium text-theme-accent">Game 7 · Daily Activity</p>
+                <h2 className="font-display text-xl font-semibold text-theme-text">
                   Daily Couple Challenge
                 </h2>
-                <p className="mt-1 text-xs text-[#AAA6B7]">
+                <p className="mt-1 text-xs text-theme-muted">
                   A fresh shared ritual every day with shared completion tracking for both partners.
                 </p>
               </div>
@@ -267,7 +267,7 @@ export const GamesHub: React.FC<{
             <button
               type="button"
               onClick={() => onOpenSubView({ type: 'daily_challenge' })}
-              className="min-h-[46px] px-5 rounded-2xl bg-gradient-to-r from-[#FF477E] to-[#8D4DE8] text-sm font-semibold text-[#FFF7FA] inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 shadow-md"
+              className="min-h-[46px] px-5 rounded-2xl bg-gradient-to-r from-theme-accent to-theme-accent2 text-sm font-semibold text-white inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 shadow-md"
             >
               <Sparkles className="w-4 h-4" />
               <span>Open Today&apos;s Challenge</span>
